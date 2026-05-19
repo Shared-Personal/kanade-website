@@ -24,14 +24,15 @@ function GalleryTile({
   image,
   index,
   caption,
+  ariaLabel,
   onClick,
 }: {
   image: GalleryImage
   index: number
   caption: string | undefined
+  ariaLabel: string
   onClick: () => void
 }) {
-  const { t } = useLang()
   const { ref, inView } = useInView(TILE_INVIEW_OPTS)
   const delayClass = revealDelayClass(index)
   const [imgError, setImgError] = useState(false)
@@ -49,7 +50,7 @@ function GalleryTile({
       role="button"
       tabIndex={0}
       onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onClick()}
-      aria-label={t(`${caption}を表示`, `View ${image.alt}`)}
+      aria-label={ariaLabel}
     >
       {imgError
         ? <PlaceholderTile image={image} />
@@ -143,12 +144,14 @@ export default function Gallery() {
         <div className="columns-2 md:columns-3 lg:columns-4 gap-3 space-y-3">
           {filtered.map((image, i) => {
             const caption = lang === 'ja' ? (image.captionJa ?? image.caption) : image.caption
+            const ariaLabel = lang === 'ja' ? `${caption ?? image.alt}を表示` : `View ${image.alt}`
             return (
               <GalleryTile
                 key={image.id}
                 image={image}
                 index={i}
                 caption={caption}
+                ariaLabel={ariaLabel}
                 onClick={() => setLightboxIndex(i)}
               />
             )
@@ -174,6 +177,7 @@ export default function Gallery() {
       {lightboxIndex !== null && lightboxIndex < filtered.length && (
         <Lightbox
           images={filtered.map(img => img.src)}
+          alts={filtered.map(img => img.alt)}
           startIndex={lightboxIndex}
           onClose={closeLightbox}
         />

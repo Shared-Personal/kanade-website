@@ -70,17 +70,14 @@ export function useAudioPlayer(tracks: Track[]) {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const current = tracks[state.index]
 
-  // Index-change effect: swap src, restart-if-playing. Intentionally omits `state.playing`
-  // from deps — we want to persist the current playing flag through an index change without
-  // reacting to pause/play in this effect (that's handled separately below).
+  // Index-change effect: swap src only. Play/pause is handled exclusively by the
+  // [state.playing, current?.src] effect below — having both effects call play() when
+  // skipping while playing causes a double-play race that can trigger spurious PLAYBACK_FAILED.
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !current) return
     audio.src = current.src ?? ''
     dispatch({ type: 'RESET_PROGRESS' })
-    if (state.playing && current.src) {
-      audio.play().catch(() => dispatch({ type: 'PLAYBACK_FAILED' }))
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.index])
 

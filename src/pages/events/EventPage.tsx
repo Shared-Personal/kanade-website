@@ -109,6 +109,10 @@ export default function EventDetail() {
       {lightboxIndex !== null && (
         <Lightbox
           images={[...posterImages, ...screenshotSrcs]}
+          alts={[
+            ...posterImages.map((_, i) => i === 0 ? event.title : `${event.title} poster ${i + 1}`),
+            ...(event.screenshots ?? []).map(s => s.caption ?? event.title),
+          ]}
           startIndex={lightboxIndex}
           onClose={() => setLightboxIndex(null)}
         />

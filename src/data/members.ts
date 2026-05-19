@@ -200,11 +200,11 @@ export const members: Member[] = [
   },
 ]
 
-export const roleColors: Record<MemberRole, string> = {
+export const roleColors = {
   Performer:      'text-kanade-blush border-kanade-blush/40 bg-kanade-blush/10',
   Housing:        'text-kanade-lavender border-kanade-lavender/40 bg-kanade-lavender/10',
   Manager:        'text-kanade-gold border-kanade-gold/40 bg-kanade-gold/10',
   MC:             'text-kanade-mist border-kanade-mist/40 bg-kanade-mist/10',
   Streamer:       'text-kanade-mist border-kanade-mist/60 bg-kanade-mist/15',
   Representative: 'text-kanade-gold border-kanade-gold/60 bg-kanade-gold/15',
-}
+} satisfies Record<MemberRole, string>

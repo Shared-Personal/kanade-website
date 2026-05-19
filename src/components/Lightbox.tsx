@@ -4,11 +4,12 @@ import { useLang } from '../context/LanguageContext'
 
 interface LightboxProps {
   images: string[]
+  alts?: string[]
   startIndex: number
   onClose: () => void
 }
 
-export default function Lightbox({ images, startIndex, onClose }: LightboxProps) {
+export default function Lightbox({ images, alts, startIndex, onClose }: LightboxProps) {
   const [index, setIndex]        = useState(startIndex)
   const { t }                    = useLang()
   const closeRef                 = useRef<HTMLButtonElement>(null)
@@ -94,7 +95,7 @@ export default function Lightbox({ images, startIndex, onClose }: LightboxProps)
               className={`w-2 h-2 rounded-full transition-all duration-200 ${
                 i === index ? 'bg-kanade-blush scale-125' : 'bg-kanade-sand/40 hover:bg-kanade-sand/70'
               }`}
-              aria-label={`${t('画像', 'Image')} ${i + 1}`}
+              aria-label={alts?.[i] ?? `${t('画像', 'Image')} ${i + 1}`}
             />
           ))}
         </div>

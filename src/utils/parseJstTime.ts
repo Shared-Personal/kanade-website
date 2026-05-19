@@ -3,8 +3,12 @@
  */
 export function parseJstHoursMinutes(time: string): { hours: number; minutes: number } {
   const match = time.match(/(\d{1,2}):(\d{2})/)
-  let hours = match ? parseInt(match[1], 10) : 23
-  const minutes = match ? parseInt(match[2], 10) : 59
+  if (!match) {
+    if (import.meta.env.DEV) console.error(`[parseJstHoursMinutes] could not parse time: "${time}"`)
+    return { hours: 23, minutes: 59 }
+  }
+  let hours = parseInt(match[1], 10)
+  const minutes = parseInt(match[2], 10)
   if (/pm/i.test(time) && hours < 12) hours += 12
   if (/am/i.test(time) && hours === 12) hours = 0
   return { hours, minutes }
