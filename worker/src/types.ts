@@ -1,0 +1,84 @@
+export interface Env {
+  DB: D1Database
+  BOT_API_KEY: string
+  ADMIN_PASSWORD: string
+  CORS_ORIGIN: string
+}
+
+/** Raw row as stored in D1 — all JSON arrays are serialized strings */
+export interface D1Event {
+  id: number
+  slug: string
+  source: 'bot' | 'static'
+  title: string
+  date: string
+  time: string
+  end_time: string | null
+  venue: string
+  world: string
+  description: string
+  full_description: string | null
+  ticket_link: string | null
+  twitter_link: string | null
+  stream_link: string | null
+  banner_image: string | null
+  banner_position: string | null
+  poster_image: string | null
+  member_ids: string | null    // JSON: "[1,2,3]"
+  tags: string | null          // JSON: '["Live","Concert"]'
+  screenshots: string | null   // JSON: '[{"src":"...","caption":"..."}]'
+  discord_event_id: number | null
+  created_at: string
+  updated_at: string
+}
+
+/** Shape returned to clients — mirrors the website's Event interface */
+export interface EventResponse {
+  id: number
+  slug: string
+  source: string
+  title: string
+  date: string
+  time: string
+  endTime?: string
+  venue: string
+  world: string
+  description: string
+  fullDescription?: string
+  ticketLink?: string
+  twitterLink?: string
+  streamLink?: string
+  bannerImage?: string
+  bannerPosition?: string
+  posterImage?: string
+  memberIds?: number[]
+  tags: string[]
+  screenshots?: Array<{ src: string; caption?: string }>
+}
+
+/** Payload the Discord bot POSTs when creating an event */
+export interface BotEventPayload {
+  title: string
+  event_start: string         // ISO 8601 with timezone, e.g. "2026-07-04T12:00:00+09:00"
+  event_end: string
+  location?: string           // e.g. "Goblet 1-1 — Mana — Titan"
+  tweet_url?: string
+  discord_event_id?: number
+}
+
+/** Admin PATCH payload — all fields are optional */
+export interface EnrichPayload {
+  fullDescription?: string
+  ticketLink?: string
+  twitterLink?: string
+  streamLink?: string
+  bannerImage?: string
+  bannerPosition?: string
+  posterImage?: string
+  memberIds?: number[]
+  tags?: string[]
+  screenshots?: Array<{ src: string; caption?: string }>
+  world?: string
+  venue?: string
+  description?: string
+}
