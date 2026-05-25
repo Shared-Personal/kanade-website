@@ -22,7 +22,7 @@ jobs:
 
       - run: npm run build
         env:
-          VITE_SITE_URL: https://kanade.pages.dev
+          VITE_SITE_URL: https://kanade-website.pages.dev
 
       - uses: cloudflare/pages-action@v1
         with:

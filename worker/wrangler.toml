@@ -9,4 +9,4 @@ database_name = "kanade-db"
 database_id = "63193955-12fb-430d-a4f3-c90f2b4a3cf4"
 
 [vars]
-CORS_ORIGIN = "https://kanade.pages.dev"
+CORS_ORIGIN = "https://kanade-website.pages.dev"
