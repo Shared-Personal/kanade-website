@@ -15,6 +15,7 @@ import { useInView } from '../../hooks/useInView'
 import Lightbox from '../../components/Lightbox'
 import { EventDateBlock, EventMeta, EventTags } from '../../components/events'
 import { buildEventJsonLd } from '../../utils/eventJsonLd'
+import { useRemoteEvents } from '../../hooks/useRemoteEvents'
 
 interface EventImageGridProps {
   title: string
@@ -71,7 +72,15 @@ export default function EventDetail() {
 
   const memberMap = useMemo(() => new Map(members.map(m => [m.id, m])), [])
 
-  const event = slug ? getEventBySlug(slug) : undefined
+  const remoteState = useRemoteEvents()
+  const staticEvent = slug ? getEventBySlug(slug) : undefined
+  const remoteEvent = useMemo(() => {
+    if (staticEvent) return undefined
+    if (remoteState.status !== 'success') return undefined
+    return remoteState.events.find(e => e.slug === slug)
+  }, [staticEvent, remoteState, slug])
+
+  const event = staticEvent ?? remoteEvent
 
   useSEO({
     title: event ? `${event.title} — KANADE` : 'Event Details — KANADE',
@@ -83,6 +92,15 @@ export default function EventDetail() {
   useJsonLd(event ? buildEventJsonLd(event) : null, 'event-jsonld')
 
   if (!event) {
+    if (remoteState.status === 'loading') {
+      return (
+        <div className="pt-40 pb-24 text-center">
+          <p className="text-kanade-sand/30 text-sm animate-pulse">
+            {t('読み込み中...', 'Loading...')}
+          </p>
+        </div>
+      )
+    }
     return (
       <div className="pt-40 pb-24 text-center">
         <p className="text-kanade-sand/70 mb-6">{t('イベントが見つかりません。', 'Event not found.')}</p>

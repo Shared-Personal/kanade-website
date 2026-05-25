@@ -1,14 +1,18 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Calendar, ExternalLink } from 'lucide-react'
+import { Calendar, ExternalLink, Loader2 } from 'lucide-react'
 import { useSEO } from '../hooks/useSEO'
-import { events, isEventPast, isEventOngoing, type Event } from '../data/events'
+import { events as staticEvents, isEventPast, isEventOngoing, type Event } from '../data/events'
+import { useRemoteEvents } from '../hooks/useRemoteEvents'
 import { useLang } from '../context/LanguageContext'
 import { useInView } from '../hooks/useInView'
 import Lightbox from '../components/Lightbox'
 import { FilterButton } from '../components/FilterButton'
 import { revealDelayClass } from '../utils/animations'
-import { StatusBadge, EventDateBlock, EventMeta, EventTags, EventsPageHeader } from '../components/events'
+import {
+  StatusBadge, EventDateBlock, EventMeta, EventTags,
+  EventsPageHeader, RemoteEventBadge,
+} from '../components/events'
 import { BASE_URL as BASE } from '../data/config'
 
 const EVENT_CARD_INVIEW_OPTS = { threshold: 0.1 }
@@ -43,7 +47,7 @@ function EventBanner({ event, onViewPoster }: { event: Event; onViewPoster: () =
   )
 }
 
-function EventCard({ event, index }: { event: Event; index: number }) {
+function EventCard({ event, index, isRemote }: { event: Event; index: number; isRemote: boolean }) {
   const { t, lang } = useLang()
   const navigate = useNavigate()
   const { ref, inView } = useInView(EVENT_CARD_INVIEW_OPTS)
@@ -70,9 +74,12 @@ function EventCard({ event, index }: { event: Event; index: number }) {
           <EventDateBlock date={date} isPast={isPast} isOngoing={ongoing} lang={lang} />
 
           <div className="flex-1 min-w-0">
-            <h2 className={`font-serif text-xl font-light mb-2 transition-colors duration-200 ${isPast ? '' : 'group-hover:text-kanade-blush'}`}>
-              {event.title}
-            </h2>
+            <div className="flex items-center gap-2 mb-2">
+              <h2 className={`font-serif text-xl font-light transition-colors duration-200 ${isPast ? '' : 'group-hover:text-kanade-blush'}`}>
+                {event.title}
+              </h2>
+              {isRemote && <RemoteEventBadge />}
+            </div>
             <EventMeta event={event} />
             <p className="text-kanade-sand/75 text-sm leading-relaxed mb-4">{event.description}</p>
             <div className="flex flex-col gap-3">
@@ -99,29 +106,44 @@ export default function Events() {
   const [filter, setFilter] = useState<Filter>('all')
   const { t } = useLang()
   const { ref: filtersRef, inView: filtersInView } = useInView()
+  const remoteState = useRemoteEvents()
 
-  // Empty deps: `events` is a static module-level array; isEventOngoing/isEventPast read
-  // Date.now() internally, so the categorisation is intentionally computed once at mount.
-  // The filter result doesn't need to update while the page is open.
+  const remoteEvents = remoteState.status === 'success' ? remoteState.events : []
+  const isLoading = remoteState.status === 'loading'
+
+  // Static events win on slug collision — prevents duplicate display if a static
+  // event was also created by the bot before the static file existed.
+  const staticSlugs = useMemo(() => new Set(staticEvents.map(e => e.slug)), [])
+
+  const allEvents = useMemo(
+    () => [
+      ...staticEvents,
+      ...remoteEvents.filter(e => !staticSlugs.has(e.slug)),
+    ],
+    [remoteEvents, staticSlugs],
+  )
+
+  const remoteSlugSet = useMemo(() => new Set(remoteEvents.map(e => e.slug)), [remoteEvents])
+
   const { ongoing, upcoming, past } = useMemo(() => ({
-    ongoing:  events.filter(e => isEventOngoing(e)),
-    upcoming: events.filter(e => !isEventPast(e) && !isEventOngoing(e)),
-    past:     events.filter(e => isEventPast(e)),
-  }), [])
+    ongoing:  allEvents.filter(e => isEventOngoing(e)),
+    upcoming: allEvents.filter(e => !isEventPast(e) && !isEventOngoing(e)),
+    past:     allEvents.filter(e => isEventPast(e)),
+  }), [allEvents])
 
   const filtered = useMemo(() => (
-    filter === 'all'      ? events :
+    filter === 'all'      ? allEvents :
     filter === 'upcoming' ? upcoming :
     filter === 'ongoing'  ? ongoing :
     past
-  ), [filter, ongoing, upcoming, past])
+  ), [filter, allEvents, ongoing, upcoming, past])
 
   const filterLabels = useMemo((): Record<Filter, string> => ({
-    all:      t(`すべて (${events.length})`,       `All (${events.length})`),
-    upcoming: t(`開催予定 (${upcoming.length})`,   `Upcoming (${upcoming.length})`),
-    ongoing:  t(`開催中 (${ongoing.length})`,      `Ongoing (${ongoing.length})`),
-    past:     t(`終了済み (${past.length})`,        `Past (${past.length})`),
-  }), [t, ongoing.length, upcoming.length, past.length])
+    all:      t(`すべて (${allEvents.length})`,      `All (${allEvents.length})`),
+    upcoming: t(`開催予定 (${upcoming.length})`,     `Upcoming (${upcoming.length})`),
+    ongoing:  t(`開催中 (${ongoing.length})`,        `Ongoing (${ongoing.length})`),
+    past:     t(`終了済み (${past.length})`,          `Past (${past.length})`),
+  }), [t, allEvents.length, ongoing.length, upcoming.length, past.length])
 
   return (
     <>
@@ -141,10 +163,13 @@ export default function Events() {
               onClick={v => setFilter(v as Filter)}
             />
           ))}
+          {isLoading && (
+            <Loader2 size={14} className="text-kanade-lavender/50 animate-spin ml-1" />
+          )}
         </div>
 
         <div className="flex flex-col gap-6">
-          {filtered.length === 0 ? (
+          {filtered.length === 0 && !isLoading ? (
             <div className="card text-center py-16">
               <Calendar size={40} className="mx-auto text-kanade-lavender/30 mb-4" />
               <p className="text-kanade-sand/40 text-sm">
@@ -152,14 +177,21 @@ export default function Events() {
               </p>
             </div>
           ) : (
-            filtered.map((event, i) => <EventCard key={event.id} event={event} index={i} />)
+            filtered.map((event, i) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                index={i}
+                isRemote={remoteSlugSet.has(event.slug)}
+              />
+            ))
           )}
         </div>
 
         <p className="text-center text-kanade-sand/30 text-xs mt-10 tracking-wider">
           {t(
             'イベント詳細は変更になる場合があります。最新情報はX（旧Twitter）でご確認ください。',
-            'Event details are subject to change. Follow us on X for real-time updates.'
+            'Event details are subject to change. Follow us on X for real-time updates.',
           )}
         </p>
       </div>
