@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 
-const PARTICLE_COUNT     = 12
+const PARTICLE_COUNT     = 28
 const SEED_MULTIPLIER    = 17
 const LEFT_MARGIN_PCT    = 2    // minimum left % to keep particles off edge
 const LEFT_RANGE_PCT     = 96   // range in % for left position
@@ -92,7 +92,6 @@ export default function ParticleBackground() {
             fontSize:   n.size,
             color:      `${n.color}${n.opacity})`,
             animation:  `noteFloat ${n.duration} linear ${n.delay} infinite`,
-            willChange: 'transform, opacity',
             '--drift':  n.drift,
             '--rotate': n.rotate,
           } as React.CSSProperties}
