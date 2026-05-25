@@ -1,12 +1,12 @@
 name = "kanade-api"
 main = "src/index.ts"
 compatibility_date = "2024-09-23"
-account_id = "<YOUR_ACCOUNT_ID>"
+account_id = "12ed377adf699559428d065192c33f96"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "kanade-db"
-database_id = "<YOUR_D1_DATABASE_ID>"
+database_id = "63193955-12fb-430d-a4f3-c90f2b4a3cf4"
 
 [vars]
 CORS_ORIGIN = "https://kanade.pages.dev"
