@@ -9,6 +9,7 @@ const EventDetail = lazy(() => import('./pages/events/EventPage'))
 const Members     = lazy(() => import('./pages/Members'))
 const Gallery     = lazy(() => import('./pages/Gallery'))
 const Contact     = lazy(() => import('./pages/Contact'))
+const Admin       = lazy(() => import('./pages/Admin'))
 
 function PageFallback() {
   return <div className="min-h-screen bg-kanade-charcoal" />
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="members"             element={<Members />}     />
             <Route path="gallery"             element={<Gallery />}     />
             <Route path="contact"             element={<Contact />}     />
+            <Route path="admin"               element={<Admin />}       />
             <Route path="*"                   element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
