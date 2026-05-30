@@ -1,4 +1,4 @@
-export type MemberRole = 'Performer' | 'Housing' | 'Manager' | 'MC' | 'Streamer' | 'Representative'
+export type MemberRole = 'Performer' | 'Housing' | 'Manager' | 'MC' | 'Streamer' | 'Representative' | 'SubRepresentative'
 
 export interface Member {
   id: number
@@ -167,7 +167,7 @@ export const members: Member[] = [
     id: 8,
     name: 'Shia Connor',
     nameJa: 'シア・コナー',
-    roles: ['Performer'],
+    roles: ['SubRepresentative', 'Housing', 'Performer'],
     job: 'Dancer',
     world: 'Tonberry',
     bio: 'Passionate and precise, Shia Connor pours heart into every routine, moving with a conviction that resonates deeply with every crowd.',
@@ -206,5 +206,6 @@ export const roleColors = {
   Manager:        'text-kanade-gold border-kanade-gold/40 bg-kanade-gold/10',
   MC:             'text-kanade-mist border-kanade-mist/40 bg-kanade-mist/10',
   Streamer:       'text-kanade-mist border-kanade-mist/60 bg-kanade-mist/15',
-  Representative: 'text-kanade-gold border-kanade-gold/60 bg-kanade-gold/15',
+  Representative:    'text-kanade-gold border-kanade-gold/60 bg-kanade-gold/15',
+  SubRepresentative: 'text-kanade-rose border-kanade-rose/50 bg-kanade-rose/10',
 } satisfies Record<MemberRole, string>

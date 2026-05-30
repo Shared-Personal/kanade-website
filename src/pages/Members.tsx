@@ -180,31 +180,32 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
   )
 }
 
-const ALL_ROLES: MemberRole[] = ['Representative', 'Performer', 'Housing', 'MC', 'Manager', 'Streamer']
+const ALL_ROLES: MemberRole[] = ['Representative', 'SubRepresentative', 'Performer', 'Housing', 'MC', 'Manager', 'Streamer']
 
 export default function Members() {
   useSEO({ title: 'Members — KANADE', description: 'Meet our members', url: '/members' })
-  const [activeRole, setActiveRole] = useState<MemberRole | 'all'>('all')
+  const [activeRole, setActiveRole] = useState<MemberRole | 'all' | 'leadership'>('all')
   const { t } = useLang()
   const { ref: filtersRef, inView: filtersInView } = useInView()
 
-  const roleFilters: { label: string; value: MemberRole | 'all' }[] = [
-    { label: t('すべて',         'All'),            value: 'all' },
-    { label: t('団長',           'Representative'), value: 'Representative' },
-    { label: t('楽器演奏',       'Performers'),     value: 'Performer' },
-    { label: t('ハウジング',     'Housing'),        value: 'Housing' },
-    { label: 'MC',                                  value: 'MC' },
-    { label: t('マネージャー',   'Managers'),       value: 'Manager' },
-    { label: t('ストリーマー',   'Streamers'),      value: 'Streamer' },
+  const roleFilters: { label: string; value: MemberRole | 'all' | 'leadership' }[] = [
+    { label: t('すべて',         'All'),         value: 'all' },
+    { label: t('リーダーシップ', 'Leadership'),  value: 'leadership' },
+    { label: t('楽器演奏',       'Performers'),  value: 'Performer' },
+    { label: t('ハウジング',     'Housing'),     value: 'Housing' },
+    { label: 'MC',                               value: 'MC' },
+    { label: t('マネージャー',   'Managers'),    value: 'Manager' },
+    { label: t('ストリーマー',   'Streamers'),   value: 'Streamer' },
   ]
 
   const roleLabels = useMemo<Record<MemberRole, string>>(() => ({
-    Performer:      t('楽器演奏',     'Performer'),
-    Housing:        t('ハウジング',   'Housing'),
-    Manager:        t('マネージャー', 'Manager'),
-    MC:             'MC',
-    Streamer:       t('ストリーマー', 'Streamer'),
-    Representative: t('団長',         'Representative'),
+    Performer:         t('楽器演奏',     'Performer'),
+    Housing:           t('ハウジング',   'Housing'),
+    Manager:           t('マネージャー', 'Manager'),
+    MC:                'MC',
+    Streamer:          t('ストリーマー', 'Streamer'),
+    Representative:    t('団長',         'Representative'),
+    SubRepresentative: t('副団長',       'Sub-Rep'),
   }), [t])
 
   const roleCounts = useMemo(() =>
@@ -215,7 +216,9 @@ export default function Members() {
 
   const filtered = activeRole === 'all'
     ? members
-    : members.filter(m => m.roles.includes(activeRole))
+    : activeRole === 'leadership'
+      ? members.filter(m => m.roles.includes('Representative') || m.roles.includes('SubRepresentative'))
+      : members.filter(m => m.roles.includes(activeRole))
 
   return (
     <>
@@ -233,8 +236,12 @@ export default function Members() {
               value={value}
               label={label}
               isActive={activeRole === value}
-              onClick={v => setActiveRole(v as MemberRole | 'all')}
-              count={value !== 'all' ? roleCounts[value as MemberRole] : undefined}
+              onClick={v => setActiveRole(v as MemberRole | 'all' | 'leadership')}
+              count={
+                value === 'all' ? undefined
+                : value === 'leadership' ? members.filter(m => m.roles.includes('Representative') || m.roles.includes('SubRepresentative')).length
+                : roleCounts[value as MemberRole]
+              }
             />
           ))}
         </div>
