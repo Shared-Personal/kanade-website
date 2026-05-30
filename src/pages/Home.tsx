@@ -3,7 +3,7 @@ import { useSEO } from '../hooks/useSEO'
 import { useJsonLd } from '../hooks/useJsonLd'
 import { revealDelayClass } from '../utils/animations'
 import { Calendar, Users, ImageIcon, ChevronDown } from 'lucide-react'
-import { getUpcomingEvents } from '../data/events'
+import { getUpcomingEvents, isEventOngoing, events } from '../data/events'
 import { members } from '../data/members'
 import { useLang } from '../context/LanguageContext'
 import { useInView } from '../hooks/useInView'
@@ -100,7 +100,9 @@ function VibesBanner() {
 
 function UpcomingEvents() {
   const { t, lang } = useLang()
+  const ongoing = events.filter(isEventOngoing)
   const upcoming = getUpcomingEvents(HOME_UPCOMING_LIMIT)
+  const allShown = [...ongoing, ...upcoming]
   const { ref: titleRef, inView: titleInView } = useInView()
   const { ref: cardsRef, inView: cardsInView } = useInView(INVIEW_OPTS_01)
 
@@ -108,44 +110,64 @@ function UpcomingEvents() {
     <section className="py-16 px-6">
       <div className="max-w-5xl mx-auto">
         <div ref={titleRef} className={`reveal-up${titleInView ? ' is-visible' : ''}`}>
-          <h2 className="section-title text-center">{t('開催予定イベント', 'Upcoming Events')}</h2>
+          <h2 className="section-title text-center">{t('開催中・開催予定イベント', 'Upcoming & Current Events')}</h2>
           <div className="section-divider" />
         </div>
 
-        <div ref={cardsRef} className="grid md:grid-cols-2 gap-6 mb-10">
-          {upcoming.map((event, i) => (
-            <Link
-              key={event.id}
-              to={`/events/${event.slug}`}
-              className={`card group reveal-up ${revealDelayClass(i)}${cardsInView ? ' is-visible' : ''} block cursor-pointer`}
-            >
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 text-center glass rounded-xl px-4 py-3 min-w-[64px]">
-                  <p className="text-kanade-blush font-serif text-2xl font-light leading-none">
-                    {new Date(event.date).getDate()}
-                  </p>
-                  <p className="text-kanade-sand/70 text-xs uppercase tracking-wider mt-0.5">
-                    {new Date(event.date).toLocaleString(lang === 'ja' ? 'ja' : 'en', { month: 'short' })}
-                  </p>
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-kanade-cream font-serif text-lg font-light group-hover:text-kanade-blush transition-colors">
-                    {event.title}
-                  </h3>
-                  <p className="text-kanade-sand/70 text-xs mt-1">{event.time} · {event.world}</p>
-                  <p className="text-kanade-sand/75 text-sm mt-2 line-clamp-2">{event.description}</p>
-                  <div className="flex gap-2 mt-3 flex-wrap">
-                    {event.tags.map(tag => (
-                      <span key={tag} className="text-xs px-2 py-0.5 rounded-full border border-kanade-lavender/30 text-kanade-lavender/85">
-                        {tag}
-                      </span>
-                    ))}
+        {allShown.length === 0 ? (
+          <p className={`text-center text-kanade-sand/60 font-sans text-sm mb-10 reveal-fade${cardsInView ? ' is-visible' : ''}`}>
+            {t('現在予定されているイベントはありません', 'No upcoming events at this time')}
+          </p>
+        ) : (
+          <div ref={cardsRef} className="grid md:grid-cols-2 gap-6 mb-10">
+            {allShown.map((event, i) => {
+              const ongoing = isEventOngoing(event)
+              return (
+                <Link
+                  key={event.id}
+                  to={`/events/${event.slug}`}
+                  className={`card group reveal-up ${revealDelayClass(i)}${cardsInView ? ' is-visible' : ''} block cursor-pointer`}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 text-center glass rounded-xl px-4 py-3 min-w-[64px]">
+                      <p className={`font-serif text-2xl font-light leading-none ${ongoing ? 'text-emerald-400' : 'text-kanade-blush'}`}>
+                        {new Date(event.date).getDate()}
+                      </p>
+                      <p className="text-kanade-sand/70 text-xs uppercase tracking-wider mt-0.5">
+                        {new Date(event.date).toLocaleString(lang === 'ja' ? 'ja' : 'en', { month: 'short' })}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      {ongoing ? (
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                          </span>
+                          <span className="text-emerald-400 text-xs tracking-wider uppercase">
+                            {t('開催中', 'Ongoing')}
+                          </span>
+                        </div>
+                      ) : null}
+                      <h3 className="text-kanade-cream font-serif text-lg font-light group-hover:text-kanade-blush transition-colors">
+                        {event.title}
+                      </h3>
+                      <p className="text-kanade-sand/70 text-xs mt-1">{event.time} · {event.world}</p>
+                      <p className="text-kanade-sand/75 text-sm mt-2 line-clamp-2">{event.description}</p>
+                      <div className="flex gap-2 mt-3 flex-wrap">
+                        {event.tags.map(tag => (
+                          <span key={tag} className="text-xs px-2 py-0.5 rounded-full border border-kanade-lavender/30 text-kanade-lavender/85">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+                </Link>
+              )
+            })}
+          </div>
+        )}
 
         <div className={`text-center reveal-fade${cardsInView ? ' is-visible' : ''} reveal-delay-3`}>
           <Link to="/events" className="btn-ghost inline-flex items-center gap-2">
