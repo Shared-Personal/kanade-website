@@ -4,16 +4,18 @@ import { parseJstHoursMinutes } from '../../utils/parseJstTime'
 import { kanadeLive2026 } from './2026-04-18-kanade-live'
 import { housingTour77 } from './2026-04-19-housing-tour-77'
 import { springBloom2026 } from './2026-05-03-spring-bloom'
+import { kanadeRabbitPop2026 } from './2026-05-30-kanade-rabbit-pop'
 import { moonlitSerenade2026 } from './2026-06-21-moonlit-serenade'
 import { cherryBlossom2026 } from './2026-03-29-cherry-blossom'
 import { valentinesGala2026 } from './2026-02-14-valentines-gala'
 
-export { kanadeLive2026, housingTour77, springBloom2026, moonlitSerenade2026, cherryBlossom2026, valentinesGala2026 }
+export { kanadeLive2026, housingTour77, springBloom2026, kanadeRabbitPop2026, moonlitSerenade2026, cherryBlossom2026, valentinesGala2026 }
 
 export const events = [
   kanadeLive2026,
   housingTour77,
   springBloom2026,
+  kanadeRabbitPop2026,
   moonlitSerenade2026,
   cherryBlossom2026,
   valentinesGala2026,
