@@ -17,7 +17,9 @@ Meteor DC Mandragora ラベ27-36にて、可愛いウサギ達の空間と演奏
 御時間有る方は是非遊びにきてね🐰💕`,
   twitterLink: 'https://x.com/FF14_Kanade2020/status/2055571622011302333',
   tags: ['Live', 'Concert', 'Collaboration'],
-  posterImage: 'events/5.30.2026-kanade-rabbit-pop/poster.jpg',
+  bannerImage: 'events/5.30.2026-kanade-rabbit-pop/poster.webp',
+  bannerPosition: '50% 20%',
+  posterImage: 'events/5.30.2026-kanade-rabbit-pop/poster.webp',
   memberIds: [],
   screenshots: [],
 }
