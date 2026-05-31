@@ -1,1 +1,2 @@
 /api/* https://kanade-api.kentarucloudflare-b8zsa.workers.dev/api/:splat 200
+/* /index.html 200
