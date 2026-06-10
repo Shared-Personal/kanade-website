@@ -20,10 +20,11 @@ describe('isSafeImage', () => {
     expect(isSafeImage('media/events/x/poster.webp')).toBe(true)
   })
 
-  it('rejects schemes, protocol-relative URLs, and path traversal', () => {
+  it('rejects schemes, protocol-relative URLs, path traversal, and backslashes', () => {
     expect(isSafeImage('javascript:alert(1)')).toBe(false)
     expect(isSafeImage('//evil.example.com/x.png')).toBe(false)
     expect(isSafeImage('../../etc/passwd')).toBe(false)
+    expect(isSafeImage('\\\\evil.example.com\\x.png')).toBe(false)
   })
 })
 

@@ -15,10 +15,12 @@ export function isSafeLink(value: string): boolean {
 /** Images may also be site-relative paths like "media/events/x/poster.webp". */
 export function isSafeImage(value: string): boolean {
   if (isSafeLink(value)) return true
-  // Relative path: no scheme, no protocol-relative "//", no path traversal.
+  // Relative path: no scheme, no protocol-relative "//", no path traversal, no
+  // backslashes (browsers normalize "\\host\x" toward a protocol-relative URL).
   return !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)
     && !value.startsWith('//')
     && !value.includes('..')
+    && !value.includes('\\')
 }
 
 export type UrlFieldKind = 'link' | 'image'
