@@ -4,10 +4,11 @@ import {
   ExternalLink, ArrowLeft, Users,
   XIcon, Youtube,
 } from 'lucide-react'
-import { getEventBySlug, isEventPast } from '../../data/events'
+import { getEventBySlug, isEventPast, isEventOngoing } from '../../data/events'
 import { useSEO } from '../../hooks/useSEO'
 import { useJsonLd } from '../../hooks/useJsonLd'
-import { SITE_URL, BASE_URL as BASE } from '../../data/config'
+import { resolveAssetUrl, resolveAssetUrlAbsolute } from '../../utils/resolveAssetUrl'
+import { parseEventDate } from '../../utils/parseEventDate'
 import { members, type Member } from '../../data/members'
 import { RoleBadge } from '../../components/RoleBadge'
 import { useLang } from '../../context/LanguageContext'
@@ -85,7 +86,7 @@ export default function EventDetail() {
   useSEO({
     title: event ? `${event.title} — KANADE` : 'Event Details — KANADE',
     description: event ? event.description : 'Event Details',
-    image: event?.bannerImage ? `${SITE_URL}/${event.bannerImage}` : undefined,
+    image: event?.bannerImage ? resolveAssetUrlAbsolute(event.bannerImage) : undefined,
     url: `/events/${slug}`,
   })
 
@@ -112,15 +113,18 @@ export default function EventDetail() {
     )
   }
 
-  const isPast = isEventPast(event)
-  const date = new Date(event.date)
+  const ongoing = isEventOngoing(event)
+  const isPast = !ongoing && isEventPast(event)
+  const date = parseEventDate(event.date)
 
   const eventMembers = (event.memberIds ?? [])
     .map(id => memberMap.get(id))
     .filter((m): m is Member => m !== undefined)
 
-  const posterImages = [event.bannerImage, event.posterImage].filter(Boolean).map(p => `${BASE}${p}`)
-  const screenshotSrcs = (event.screenshots ?? []).map(s => `${BASE}${s.src}`)
+  const posterImages = [event.bannerImage, event.posterImage]
+    .filter((p): p is string => Boolean(p))
+    .map(resolveAssetUrl)
+  const screenshotSrcs = (event.screenshots ?? []).map(s => resolveAssetUrl(s.src))
 
   return (
     <>
@@ -141,7 +145,7 @@ export default function EventDetail() {
         {event.bannerImage ? (
           <>
             <img
-              src={`${BASE}${event.bannerImage}`}
+              src={resolveAssetUrl(event.bannerImage)}
               alt={event.title}
               width={1600}
               height={900}
@@ -165,7 +169,14 @@ export default function EventDetail() {
         </button>
 
         <div className="absolute top-6 right-6">
-          {!isPast ? (
+          {ongoing ? (
+            <div className="glass rounded-full px-3 py-1.5 flex items-center gap-1.5">
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-emerald-400 text-xs tracking-widest uppercase">
+                {t('開催中', 'Ongoing')}
+              </span>
+            </div>
+          ) : !isPast ? (
             <div className="glass rounded-full px-3 py-1.5 flex items-center gap-1.5">
               <div className="w-1.5 h-1.5 rounded-full bg-kanade-blush animate-pulse" />
               <span className="text-kanade-blush text-xs tracking-widest uppercase">

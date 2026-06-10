@@ -1,7 +1,6 @@
 export interface Env {
   DB: D1Database
   BOT_API_KEY: string
-  ADMIN_PASSWORD: string
   CORS_ORIGIN: string
 }
 

@@ -4,6 +4,7 @@ import { slugify } from '../slugify'
 import { parseIsoToJst } from '../parseIso'
 import { mapD1EventToResponse } from '../mapEvent'
 import { jsonResponse } from '../cors'
+import { isSafeLink } from '../validateUrl'
 
 export async function handlePostEvent(request: Request, env: Env): Promise<Response> {
   const authError = requireApiKey(request, env)
@@ -20,8 +21,15 @@ export async function handlePostEvent(request: Request, env: Env): Promise<Respo
     return jsonResponse({ error: 'title, event_start, and event_end are required' }, env, 400)
   }
 
+  if (body.tweet_url && !isSafeLink(body.tweet_url)) {
+    return jsonResponse({ error: 'tweet_url must be an https:// URL' }, env, 400)
+  }
+
   const { date, time } = parseIsoToJst(body.event_start)
   const { time: endTime } = parseIsoToJst(body.event_end)
+  if (date.includes('NaN') || time.includes('NaN') || endTime.includes('NaN')) {
+    return jsonResponse({ error: 'event_start and event_end must be valid ISO 8601 datetimes' }, env, 400)
+  }
   const slug = slugify(body.title, date)
 
   // Parse "Goblet 1-1 — Mana — Titan" → venue="Goblet 1-1", world="Mana — Titan"
@@ -56,6 +64,7 @@ export async function handlePostEvent(request: Request, env: Env): Promise<Respo
     if (message.includes('UNIQUE constraint failed')) {
       return jsonResponse({ error: 'Event with this slug already exists', slug }, env, 409)
     }
-    return jsonResponse({ error: 'Database error', detail: message }, env, 500)
+    console.error('[postEvent] database error:', message)
+    return jsonResponse({ error: 'Database error' }, env, 500)
   }
 }

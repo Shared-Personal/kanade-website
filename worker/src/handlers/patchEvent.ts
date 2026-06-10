@@ -2,6 +2,7 @@ import type { Env, D1Event, EnrichPayload } from '../types'
 import { requireAdminPassword } from '../auth'
 import { mapD1EventToResponse } from '../mapEvent'
 import { jsonResponse } from '../cors'
+import { findInvalidUrlField } from '../validateUrl'
 
 export async function handlePatchEvent(slug: string, request: Request, env: Env): Promise<Response> {
   const authError = requireAdminPassword(request, env)
@@ -12,6 +13,20 @@ export async function handlePatchEvent(slug: string, request: Request, env: Env)
     body = await request.json() as EnrichPayload
   } catch {
     return jsonResponse({ error: 'Invalid JSON' }, env, 400)
+  }
+
+  const invalidField = findInvalidUrlField([
+    ['ticketLink',  body.ticketLink,  'link'],
+    ['twitterLink', body.twitterLink, 'link'],
+    ['streamLink',  body.streamLink,  'link'],
+    ['bannerImage', body.bannerImage, 'image'],
+    ['posterImage', body.posterImage, 'image'],
+    ...(body.screenshots ?? []).map(
+      (s, i): [string, string | undefined, 'image'] => [`screenshots[${i}].src`, s.src, 'image'],
+    ),
+  ])
+  if (invalidField) {
+    return jsonResponse({ error: `${invalidField} must be an https:// URL (images may also be a relative path)` }, env, 400)
   }
 
   const setClauses: string[] = []

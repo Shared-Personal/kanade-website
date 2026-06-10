@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSEO } from '../hooks/useSEO'
 import { revealDelayClass } from '../utils/animations'
 import { ImageIcon } from 'lucide-react'
@@ -97,10 +97,11 @@ export default function Gallery() {
     ? galleryImages
     : galleryImages.filter(img => img.category === activeCategory)
 
-  // Close lightbox when category changes to prevent out-of-bounds index.
-  useEffect(() => {
+  // Close the lightbox when the category changes to prevent an out-of-bounds index.
+  const selectCategory = (cat: GalleryImage['category'] | 'all') => {
+    setActiveCategory(cat)
     setLightboxIndex(null)
-  }, [activeCategory])
+  }
 
   const closeLightbox = () => setLightboxIndex(null)
 
@@ -135,7 +136,7 @@ export default function Gallery() {
               value={cat}
               label={categoryLabels[cat]}
               isActive={activeCategory === cat}
-              onClick={v => setActiveCategory(v as GalleryImage['category'] | 'all')}
+              onClick={v => selectCategory(v as GalleryImage['category'] | 'all')}
             />
           ))}
         </div>

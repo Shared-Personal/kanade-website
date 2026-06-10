@@ -8,6 +8,7 @@ import { members } from '../data/members'
 import { useLang } from '../context/LanguageContext'
 import { useInView } from '../hooks/useInView'
 import { TILE_GRADIENTS } from '../data/constants'
+import { parseEventDate } from '../utils/parseEventDate'
 import { SITE_URL, TWITTER_URL } from '../data/config'
 
 const INVIEW_OPTS_01 = { threshold: 0.1 }
@@ -122,6 +123,7 @@ function UpcomingEvents() {
           <div ref={cardsRef} className="grid md:grid-cols-2 gap-6 mb-10">
             {allShown.map((event, i) => {
               const ongoing = isEventOngoing(event)
+              const eventDate = parseEventDate(event.date)
               return (
                 <Link
                   key={event.id}
@@ -131,10 +133,10 @@ function UpcomingEvents() {
                   <div className="flex items-start gap-4">
                     <div className="flex-shrink-0 text-center glass rounded-xl px-4 py-3 min-w-[64px]">
                       <p className={`font-serif text-2xl font-light leading-none ${ongoing ? 'text-emerald-400' : 'text-kanade-blush'}`}>
-                        {new Date(event.date).getDate()}
+                        {eventDate.getDate()}
                       </p>
                       <p className="text-kanade-sand/70 text-xs uppercase tracking-wider mt-0.5">
-                        {new Date(event.date).toLocaleString(lang === 'ja' ? 'ja' : 'en', { month: 'short' })}
+                        {eventDate.toLocaleString(lang === 'ja' ? 'ja' : 'en', { month: 'short' })}
                       </p>
                     </div>
                     <div className="min-w-0">

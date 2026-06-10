@@ -1,10 +1,11 @@
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Music } from 'lucide-react'
-import { tracks } from '../data/tracks'
-import { useAudioPlayer } from '../hooks/useAudioPlayer'
+import type { AudioPlayer } from '../hooks/useAudioPlayer'
 
-export default function MusicPlayer() {
+// Presentational only — Navbar owns useAudioPlayer and the single <audio> element,
+// because this component renders twice (desktop bar + mobile menu) and two audio
+// elements with independent state let playback continue with all controls hidden.
+export default function MusicPlayer({ player }: { player: Omit<AudioPlayer, 'audioRef'> }) {
   const {
-    audioRef,
     current,
     state,
     togglePlay,
@@ -14,15 +15,12 @@ export default function MusicPlayer() {
     setVolume,
     toggleMute,
     toggleVolumeUI,
-  } = useAudioPlayer(tracks)
+  } = player
 
   if (!current) return null
 
   return (
     <div className="flex items-center gap-2">
-      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-      <audio ref={audioRef} onEnded={skipNext} loop={tracks.length === 1} />
-
       <Music size={13} className="text-kanade-blush/70 flex-shrink-0" />
 
       <span className="hidden lg:block text-kanade-sand/70 text-xs truncate max-w-[100px]">

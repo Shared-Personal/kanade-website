@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import type { Event } from '../data/events/types'
 import { API_URL } from '../data/config'
-import { mapRemoteEvent } from '../data/remoteEvents'
+import { mapRemoteEvent, mapRemoteEvents } from '../data/remoteEvents'
 
 interface EditForm {
   description: string
@@ -88,10 +88,16 @@ export default function Admin() {
   const loadEvents = useCallback(async (key: string) => {
     setLoadError('')
     try {
+      const authRes = await fetch(`${API_URL}/auth-check`, {
+        headers: { 'X-API-Key': key },
+      })
+      if (authRes.status === 401) throw new Error('Invalid API key')
+      if (!authRes.ok) throw new Error(`HTTP ${authRes.status}`)
+
       const res = await fetch(`${API_URL}/events`)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = await res.json() as unknown[]
-      setEvents(data.map(mapRemoteEvent))
+      setEvents(mapRemoteEvents(data))
       setApiKey(key)
       setAuthenticated(true)
     } catch (err) {
@@ -161,7 +167,6 @@ export default function Admin() {
             value={apiKey}
             onChange={e => setApiKey(e.target.value)}
             placeholder="API Key"
-            autoFocus
             className="bg-kanade-deep border border-kanade-lavender/20 rounded-lg px-4 py-2.5 text-kanade-sand text-sm outline-none focus:border-kanade-lavender/60 transition-colors"
           />
           {loadError && (

@@ -4,6 +4,8 @@ import { Menu, X } from 'lucide-react'
 import MusicPlayer from './MusicPlayer'
 import { useLang } from '../context/LanguageContext'
 import { useNavItems, type NavItem } from '../hooks/useNavItems'
+import { useAudioPlayer } from '../hooks/useAudioPlayer'
+import { tracks } from '../data/tracks'
 
 const SCROLL_THRESHOLD_PX = 40
 
@@ -45,6 +47,9 @@ export default function Navbar() {
   const [menuOpen,  setMenuOpen]  = useState(false)
   const { lang, toggle, t } = useLang()
   const navItems = useNavItems()
+  // audioRef stays here (attached to the single <audio>); MusicPlayer gets only state + handlers.
+  const { audioRef, ...player } = useAudioPlayer(tracks)
+  const { skipNext } = player
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD_PX)
@@ -58,6 +63,10 @@ export default function Navbar() {
         scrolled ? 'glass-strong shadow-lg shadow-black/20' : 'bg-transparent'
       }`}
     >
+      {/* Single audio element shared by the desktop and mobile player controls. */}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+      <audio ref={audioRef} onEnded={skipNext} loop={tracks.length === 1} />
+
       <nav className="max-w-7xl mx-auto px-6 py-3 flex items-center">
         {/* Left — logo + wordmark */}
         <Link
@@ -95,7 +104,7 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-3 flex-shrink-0">
           <LanguageToggle lang={lang} onToggle={toggle} className="px-3 py-1.5" />
           <div className="glass rounded-full px-3 py-1.5 border border-white/5">
-            <MusicPlayer />
+            <MusicPlayer player={player} />
           </div>
         </div>
 
@@ -126,7 +135,7 @@ export default function Navbar() {
         <div className="flex justify-center items-center gap-4 pb-2">
           <LanguageToggle lang={lang} onToggle={toggle} className="px-4 py-2" />
           <div className="glass rounded-full px-4 py-2 border border-white/5">
-            <MusicPlayer />
+            <MusicPlayer player={player} />
           </div>
         </div>
       </div>

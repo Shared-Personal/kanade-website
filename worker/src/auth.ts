@@ -1,13 +1,11 @@
 import type { Env } from './types'
+import { jsonResponse } from './cors'
 
 /** Returns a 401 Response if the X-API-Key header is missing or wrong. Returns null if auth passes. */
 export function requireApiKey(request: Request, env: Env): Response | null {
   const key = request.headers.get('X-API-Key')
   if (!key || key !== env.BOT_API_KEY) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    })
+    return jsonResponse({ error: 'Unauthorized' }, env, 401)
   }
   return null
 }

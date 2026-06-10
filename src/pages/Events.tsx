@@ -13,7 +13,8 @@ import {
   StatusBadge, EventDateBlock, EventMeta, EventTags,
   EventsPageHeader, RemoteEventBadge,
 } from '../components/events'
-import { BASE_URL as BASE } from '../data/config'
+import { resolveAssetUrl } from '../utils/resolveAssetUrl'
+import { parseEventDate } from '../utils/parseEventDate'
 
 const EVENT_CARD_INVIEW_OPTS = { threshold: 0.1 }
 
@@ -25,7 +26,7 @@ function EventBanner({ event, onViewPoster }: { event: Event; onViewPoster: () =
   return (
     <div className="relative -mx-6 -mt-6 mb-5 overflow-hidden rounded-t-2xl h-44">
       <img
-        src={`${BASE}${event.bannerImage}`}
+        src={resolveAssetUrl(event.bannerImage)}
         alt={event.title}
         width={800}
         height={176}
@@ -53,10 +54,12 @@ function EventCard({ event, index, isRemote }: { event: Event; index: number; is
   const { ref, inView } = useInView(EVENT_CARD_INVIEW_OPTS)
   const [showPoster, setShowPoster] = useState(false)
 
-  const date = new Date(event.date)
+  const date = parseEventDate(event.date)
   const ongoing = isEventOngoing(event)
   const isPast = !ongoing && isEventPast(event)
-  const posterImages = [event.bannerImage, event.posterImage].filter(Boolean).map(p => `${BASE}${p}`)
+  const posterImages = [event.bannerImage, event.posterImage]
+    .filter((p): p is string => Boolean(p))
+    .map(resolveAssetUrl)
 
   return (
     <>
@@ -108,7 +111,10 @@ export default function Events() {
   const { ref: filtersRef, inView: filtersInView } = useInView()
   const remoteState = useRemoteEvents()
 
-  const remoteEvents = remoteState.status === 'success' ? remoteState.events : []
+  const remoteEvents = useMemo(
+    () => (remoteState.status === 'success' ? remoteState.events : []),
+    [remoteState],
+  )
   const isLoading = remoteState.status === 'loading'
 
   // Static events win on slug collision — prevents duplicate display if a static

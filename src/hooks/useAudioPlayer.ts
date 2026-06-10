@@ -65,6 +65,8 @@ const INITIAL: State = {
   error: null,
 }
 
+export type AudioPlayer = ReturnType<typeof useAudioPlayer>
+
 export function useAudioPlayer(tracks: Track[]) {
   const [state, dispatch] = useReducer(reducer, INITIAL)
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -94,8 +96,8 @@ export function useAudioPlayer(tracks: Track[]) {
 
   // Unmount cleanup: stop playback and release the media resource.
   useEffect(() => {
+    const audio = audioRef.current
     return () => {
-      const audio = audioRef.current
       if (!audio) return
       audio.pause()
       audio.src = ''

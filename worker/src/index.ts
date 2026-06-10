@@ -4,6 +4,7 @@ import { handleGetEvents }  from './handlers/getEvents'
 import { handleGetEvent }   from './handlers/getEvent'
 import { handlePatchEvent } from './handlers/patchEvent'
 import { handleOptions, jsonResponse } from './cors'
+import { requireApiKey } from './auth'
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -12,6 +13,12 @@ export default {
     const path = url.pathname
 
     if (method === 'OPTIONS') return handleOptions(env)
+
+    // Lets the Admin UI verify a key before unlocking, without exposing any data.
+    if (path === '/api/auth-check') {
+      if (method !== 'GET') return jsonResponse({ error: 'Method not allowed' }, env, 405)
+      return requireApiKey(request, env) ?? jsonResponse({ ok: true }, env)
+    }
 
     if (path === '/api/events') {
       if (method === 'GET')  return handleGetEvents(request, env)
