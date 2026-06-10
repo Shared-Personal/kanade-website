@@ -24,7 +24,7 @@ function HeroSection() {
     <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-6">
       {/* Decorative rings — masked so they fade before reaching the button row */}
       <div
-        className="absolute inset-0 flex items-center justify-center pointer-events-none"
+        className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden"
         style={{
           maskImage: 'radial-gradient(ellipse at 50% 40%, black 30%, transparent 72%)',
           WebkitMaskImage: 'radial-gradient(ellipse at 50% 40%, black 30%, transparent 72%)',

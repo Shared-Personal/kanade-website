@@ -71,7 +71,7 @@ export default function Navbar() {
         {/* Left — logo + wordmark */}
         <Link
           to="/"
-          className="flex items-center gap-3 flex-shrink-0 hover:opacity-80 transition-opacity"
+          className="flex items-center gap-3 min-w-0 hover:opacity-80 transition-opacity"
           onClick={() => setMenuOpen(false)}
         >
           <img
@@ -81,7 +81,7 @@ export default function Navbar() {
             height={36}
             decoding="async"
             fetchPriority="high"
-            className="w-9 h-9 rounded-full object-cover"
+            className="w-9 h-9 rounded-full object-cover shrink-0"
             onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
           />
           <img
@@ -91,7 +91,7 @@ export default function Navbar() {
             height={40}
             decoding="async"
             fetchPriority="high"
-            className="h-10 w-auto"
+            className="h-10 w-auto max-w-[60vw] object-contain"
           />
         </Link>
 

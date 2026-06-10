@@ -68,11 +68,16 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* clip (not hidden) on the root scroll container kills phantom horizontal
+       scroll without creating a new scroll context. body-only overflow-x:hidden
+       is unreliable — overflow propagates to <html>, which then scrolls the
+       fixed navbar's right edge off-screen on mobile. */
+    overflow-x: clip;
   }
 
   body {
     @apply bg-kanade-charcoal text-kanade-cream font-sans;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Custom scrollbar */
