@@ -180,7 +180,7 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
   )
 }
 
-const ALL_ROLES: MemberRole[] = ['Representative', 'SubRepresentative', 'Performer', 'Housing', 'MC', 'Manager', 'Streamer']
+const ALL_ROLES: MemberRole[] = ['Representative', 'SubRepresentative', 'Performer', 'Housing', 'MC', 'Manager', 'Staff', 'Streamer']
 
 export default function Members() {
   useSEO({ title: 'Members — KANADE', description: 'Meet our members', url: '/members' })
@@ -195,6 +195,7 @@ export default function Members() {
     { label: t('ハウジング',     'Housing'),     value: 'Housing' },
     { label: 'MC',                               value: 'MC' },
     { label: t('マネージャー',   'Managers'),    value: 'Manager' },
+    { label: t('スタッフ',       'Staff'),       value: 'Staff' },
     { label: t('ストリーマー',   'Streamers'),   value: 'Streamer' },
   ]
 
@@ -206,6 +207,7 @@ export default function Members() {
     Streamer:          t('ストリーマー', 'Streamer'),
     Representative:    t('団長',         'Representative'),
     SubRepresentative: t('副団長',       'Sub-Rep'),
+    Staff:             t('スタッフ',     'Staff'),
   }), [t])
 
   const roleCounts = useMemo(() =>

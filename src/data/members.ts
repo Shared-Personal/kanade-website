@@ -1,4 +1,4 @@
-export type MemberRole = 'Performer' | 'Housing' | 'Manager' | 'MC' | 'Streamer' | 'Representative' | 'SubRepresentative'
+export type MemberRole = 'Performer' | 'Housing' | 'Manager' | 'MC' | 'Streamer' | 'Representative' | 'SubRepresentative' | 'Staff'
 
 export interface Member {
   id: number
@@ -18,7 +18,7 @@ export interface Member {
 }
 
 export const members: Member[] = [
-  // Representative
+  // Leadership & top billing
   {
     id: 1,
     name: 'Shia Crawford',
@@ -32,12 +32,49 @@ export const members: Member[] = [
     color: 'from-kanade-rose/30 to-kanade-gold/20',
     link: '/',
   },
-  // Manager
+  {
+    id: 8,
+    name: 'Shia Connor',
+    nameJa: 'シア・コナー',
+    roles: ['SubRepresentative', 'Housing', 'Performer'],
+    job: 'Dancer',
+    world: 'Tonberry',
+    bio: 'Passionate and precise, Shia Connor pours heart into every routine, moving with a conviction that resonates deeply with every crowd.',
+    bioJa: '情熱と精密さを兼ね備え、心を込めたパフォーマンスで観客の共感を呼ぶ。',
+    color: 'from-kanade-blush/25 to-kanade-gold/15',
+  },
+  {
+    id: 2,
+    name: 'Miya Shikhu',
+    nameJa: 'ミヤ・シクフ',
+    roles: ['SubRepresentative', 'Housing', 'Performer'],
+    job: 'Bard',
+    twitterHandle: 'MShikhu',
+    world: 'Tonberry',
+    bio: 'A talented performer who also shapes the spaces KANADE calls home. Miya crafts immersive venues and delivers captivating on-stage moments with equal skill.',
+    bioJa: '演奏とハウジングの二刀流。ステージでの表現力と会場づくりの両方で才能を発揮する。',
+    color: 'from-kanade-lavender/20 to-kanade-blush/20',
+    image: 'media/members/Miya Shikhu/Miya Shikhu.webp',
+    imagePosition: '50% 20%',
+  },
+  {
+    id: 4,
+    name: 'Mirka Flory',
+    nameJa: 'ミルカ・フロリー',
+    roles: ['Staff', 'MC', 'Performer'],
+    job: 'White Mage',
+    twitterHandle: 'FloryMirka',
+    world: 'Tonberry',
+    bio: 'Mirka is equally at home commanding the mic between acts or dazzling the crowd with a performance. Her wit and warmth tie every show together.',
+    bioJa: 'MCとパフォーマーを兼任。軽妙なトークとステージでの輝きで、公演全体を華やかに彩る。',
+    color: 'from-kanade-mist/20 to-kanade-lavender/20',
+  },
+  // Staff
   {
     id: 14,
     name: 'Willens Loire',
     nameJa: 'ウィレンス・ロワール',
-    roles: ['Manager'],
+    roles: ['Staff'],
     job: 'Group Manager',
     twitterHandle: 'Willens_Loire',
     world: 'Tonberry',
@@ -67,20 +104,6 @@ export const members: Member[] = [
     bio: 'Mary paints the world of KANADE — both on stage with vivid magical performances and behind the scenes, crafting breathtaking venue designs.',
     bioJa: 'ステージでも舞台裏でも才能を発揮。鮮やかな魔法演技と会場デザインでKANADEを彩る。',
     color: 'from-kanade-rose/20 to-kanade-sand/20',
-  },
-  {
-    id: 2,
-    name: 'Miya Shikhu',
-    nameJa: 'ミヤ・シクフ',
-    roles: ['Housing', 'Performer'],
-    job: 'Bard',
-    twitterHandle: 'MShikhu',
-    world: 'Tonberry',
-    bio: 'A talented performer who also shapes the spaces KANADE calls home. Miya crafts immersive venues and delivers captivating on-stage moments with equal skill.',
-    bioJa: '演奏とハウジングの二刀流。ステージでの表現力と会場づくりの両方で才能を発揮する。',
-    color: 'from-kanade-lavender/20 to-kanade-blush/20',
-    image: 'media/members/Miya Shikhu/Miya Shikhu.webp',
-    imagePosition: '50% 20%',
   },
   // Performers (alphabetical)
   {
@@ -115,18 +138,6 @@ export const members: Member[] = [
     bio: 'With theatrical flair and precise movement, Meiria transforms every performance into a vivid story told through dance and magic.',
     bioJa: '劇的な表現と精緻な動きで、舞台を鮮やかな物語へと昇華させる。',
     color: 'from-kanade-rose/20 to-kanade-lavender/20',
-  },
-  {
-    id: 4,
-    name: 'Mirka Flory',
-    nameJa: 'ミルカ・フロリー',
-    roles: ['MC', 'Performer'],
-    job: 'White Mage',
-    twitterHandle: 'FloryMirka',
-    world: 'Tonberry',
-    bio: 'Mirka is equally at home commanding the mic between acts or dazzling the crowd with a performance. Her wit and warmth tie every show together.',
-    bioJa: 'MCとパフォーマーを兼任。軽妙なトークとステージでの輝きで、公演全体を華やかに彩る。',
-    color: 'from-kanade-mist/20 to-kanade-lavender/20',
   },
   {
     id: 13,
@@ -164,17 +175,6 @@ export const members: Member[] = [
     color: 'from-kanade-lavender/25 to-kanade-mist/20',
   },
   {
-    id: 8,
-    name: 'Shia Connor',
-    nameJa: 'シア・コナー',
-    roles: ['SubRepresentative', 'Housing', 'Performer'],
-    job: 'Dancer',
-    world: 'Tonberry',
-    bio: 'Passionate and precise, Shia Connor pours heart into every routine, moving with a conviction that resonates deeply with every crowd.',
-    bioJa: '情熱と精密さを兼ね備え、心を込めたパフォーマンスで観客の共感を呼ぶ。',
-    color: 'from-kanade-blush/25 to-kanade-gold/15',
-  },
-  {
     id: 6,
     name: 'The MaSin',
     nameJa: 'ザ・マシン',
@@ -208,4 +208,5 @@ export const roleColors = {
   Streamer:       'text-kanade-mist border-kanade-mist/60 bg-kanade-mist/15',
   Representative:    'text-kanade-gold border-kanade-gold/60 bg-kanade-gold/15',
   SubRepresentative: 'text-kanade-rose border-kanade-rose/50 bg-kanade-rose/10',
+  Staff:             'text-kanade-sand border-kanade-sand/40 bg-kanade-sand/10',
 } satisfies Record<MemberRole, string>
