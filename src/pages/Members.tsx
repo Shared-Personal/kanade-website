@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useSEO } from '../hooks/useSEO'
-import { Globe } from 'lucide-react'
 import { BASE_URL as BASE } from '../data/config'
 
 function XLogo({ size = 11 }: { size?: number }) {
@@ -146,13 +145,10 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
               @{member.twitterHandle}
             </a>
           ) : (
-            <p className="text-kanade-lavender/80 text-xs tracking-wider mt-2">{member.job}</p>
+            /* Reserves the handle row's height so cards stay aligned until every
+               member has a twitterHandle. */
+            <div className="text-xs leading-normal mt-2" aria-hidden="true">&nbsp;</div>
           )}
-
-          <div className="flex items-center gap-1 mt-3 text-kanade-sand/30">
-            <Globe size={11} />
-            <span className="text-xs">{member.world}</span>
-          </div>
 
           <p className="text-kanade-sand/30 text-xs mt-4">
             {t('クリックして紹介を読む', 'Click to read bio')}
