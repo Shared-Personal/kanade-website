@@ -84,8 +84,8 @@ export const members: Member[] = [
   },
   {
     id: 23,
-    name: 'Miru-chan',
-    nameJa: 'ミルちゃん',
+    name: 'Milramel A\'xis',
+    nameJa: 'ミルラメル・アクシス',
     roles: ['Staff'],
     job: 'Performer',
     world: 'Tonberry',
@@ -199,8 +199,8 @@ export const members: Member[] = [
   },
   {
     id: 16,
-    name: 'Homu-chan',
-    nameJa: 'ホムちゃん',
+    name: 'Homucifer Re',
+    nameJa: 'ホムシファー・レ',
     roles: ['Performer'],
     job: 'Performer',
     world: 'Tonberry',
@@ -221,8 +221,8 @@ export const members: Member[] = [
   },
   {
     id: 18,
-    name: 'Hana-chan',
-    nameJa: 'ハナちゃん',
+    name: 'Hanamori Rui',
+    nameJa: 'ハナモリ・ルイ',
     roles: ['Performer'],
     job: 'Performer',
     world: 'Tonberry',
@@ -233,7 +233,7 @@ export const members: Member[] = [
   {
     id: 19,
     name: 'Saber Nana',
-    nameJa: 'saber nana',
+    nameJa: 'セイバー・ナナ',
     roles: ['Performer'],
     job: 'Performer',
     world: 'Tonberry',
@@ -243,7 +243,7 @@ export const members: Member[] = [
   },
   {
     id: 20,
-    name: 'Fujin-san',
+    name: 'Fu-Jin',
     nameJa: '風神さん',
     roles: ['Performer'],
     job: 'Performer',
@@ -254,8 +254,8 @@ export const members: Member[] = [
   },
   {
     id: 21,
-    name: 'Gauri',
-    nameJa: 'ガウリ',
+    name: 'Gauri Menon',
+    nameJa: 'ガウリ・メノン',
     roles: ['Performer'],
     job: 'Performer',
     world: 'Tonberry',
@@ -265,8 +265,8 @@ export const members: Member[] = [
   },
   {
     id: 22,
-    name: 'Kenco',
-    nameJa: 'ケンコー',
+    name: 'Kenco Piko',
+    nameJa: 'ケンコー・ピコ',
     roles: ['Performer'],
     job: 'Performer',
     world: 'Tonberry',
