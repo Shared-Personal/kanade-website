@@ -61,7 +61,7 @@ export const members: Member[] = [
     id: 4,
     name: 'Mirka Flory',
     nameJa: 'ミルカ・フロリー',
-    roles: ['MC', 'Performer'],
+    roles: ['MC', 'Performer', 'Housing'],
     job: 'White Mage',
     twitterHandle: 'FloryMirka',
     world: 'Tonberry',
