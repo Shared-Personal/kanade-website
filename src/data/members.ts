@@ -84,7 +84,7 @@ export const members: Member[] = [
   },
   {
     id: 23,
-    name: 'Milramel A\'xis',
+    name: "Milramel A'xis",
     nameJa: 'ミルラメル・アクシス',
     roles: ['Staff'],
     job: 'Performer',
