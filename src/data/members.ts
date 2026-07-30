@@ -215,8 +215,8 @@ export const members: Member[] = [
   },
   {
     id: 17,
-    name: 'Ako-chan',
-    nameJa: 'アコちゃん',
+    name: 'Ayu Tsukimiya',
+    nameJa: 'アユ・ツキミヤ',
     roles: ['Performer'],
     job: 'Performer',
     world: 'Tonberry',
@@ -226,8 +226,8 @@ export const members: Member[] = [
   },
   {
     id: 18,
-    name: 'Hanamori Rui',
-    nameJa: 'ハナモリ・ルイ',
+    name: 'Hana Fluffy',
+    nameJa: 'ハナ・フラッフィ',
     roles: ['Performer'],
     job: 'Performer',
     world: 'Tonberry',
