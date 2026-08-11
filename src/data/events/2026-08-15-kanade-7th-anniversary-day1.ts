@@ -23,9 +23,9 @@ Day1 は Meteor DC Zeromus ゴブレットビュート 29-43 にて開催！
 ハウジング: Miya Shikhu`,
   twitterLink: 'https://x.com/FF14_Kanade2020/status/2083387255633191290',
   tags: ['Live', 'Concert', 'Anniversary', 'Special Event'],
-  bannerImage: 'media/events/8.15.2026-kanade-7th-anniversary-day1/banner.webp',
-  bannerPosition: '50% 40%',
-  posterImage: 'media/events/8.15.2026-kanade-7th-anniversary-day1/main-visual.webp',
+  bannerImage: 'media/events/8.15.2026-kanade-7th-anniversary-day1/main-visual.webp',
+  bannerPosition: '50% 12%',
+  posterImage: 'media/events/8.15.2026-kanade-7th-anniversary-day1/banner.webp',
   memberIds: [3, 16, 13, 4, 10, 18],
   screenshots: [],
 }

@@ -21,9 +21,9 @@ Day2 は Elemental DC Kujata ゴブレットビュート 12-13 にて開催！
 ハウジング: Miya Shikhu`,
   twitterLink: 'https://x.com/FF14_Kanade2020/status/2083387255633191290',
   tags: ['Live', 'Concert', 'Anniversary', 'Special Event'],
-  bannerImage: 'media/events/8.22.2026-kanade-7th-anniversary-day2/banner.webp',
-  bannerPosition: '50% 40%',
-  posterImage: 'media/events/8.22.2026-kanade-7th-anniversary-day2/main-visual.webp',
+  bannerImage: 'media/events/8.22.2026-kanade-7th-anniversary-day2/main-visual.webp',
+  bannerPosition: '50% 12%',
+  posterImage: 'media/events/8.22.2026-kanade-7th-anniversary-day2/banner.webp',
   memberIds: [8, 6, 20, 9, 19, 2, 21, 22],
   screenshots: [],
 }
