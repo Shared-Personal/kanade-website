@@ -13,7 +13,7 @@ export const kanade7thAnniversaryDay1: Event = {
 
 Day1 は Meteor DC Zeromus ゴブレットビュート 29-43 にて開催！
 
-ゲスト: ルガテッド（Roegadyn Symphonic Ensemble）様
+ゲスト: #ルガテッド（Roegadyn Symphonic Ensemble）様
 
 出演: Rate Pino / Homucifer Re / Ram Minakaze / Mirka Flory / Elna Elmeria / Hana Fluffy
 

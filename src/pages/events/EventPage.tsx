@@ -16,7 +16,31 @@ import { useInView } from '../../hooks/useInView'
 import Lightbox from '../../components/Lightbox'
 import { EventDateBlock, EventMeta, EventTags } from '../../components/events'
 import { buildEventJsonLd } from '../../utils/eventJsonLd'
+import { parseHashtags } from '../../utils/parseHashtags'
 import { useRemoteEvents } from '../../hooks/useRemoteEvents'
+
+/** Renders text with hashtags linked to their X hashtag search page. */
+function HashtagText({ text }: { text: string }) {
+  return (
+    <>
+      {parseHashtags(text).map((segment, i) =>
+        segment.type === 'hashtag' ? (
+          <a
+            key={i}
+            href={segment.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-kanade-gold/90 hover:text-kanade-gold transition-colors"
+          >
+            {segment.value}
+          </a>
+        ) : (
+          segment.value
+        ),
+      )}
+    </>
+  )
+}
 
 interface EventImageGridProps {
   title: string
@@ -259,7 +283,7 @@ export default function EventDetail() {
                 {t('イベント詳細', 'About this Event')}
               </h2>
               <div className="text-kanade-sand/75 text-sm leading-relaxed whitespace-pre-line">
-                {event.fullDescription}
+                <HashtagText text={event.fullDescription} />
               </div>
             </div>
           )}
