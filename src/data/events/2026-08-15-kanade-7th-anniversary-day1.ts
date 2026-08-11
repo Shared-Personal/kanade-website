@@ -8,12 +8,12 @@ export const kanade7thAnniversaryDay1: Event = {
   time: '21:00 JST',
   venue: 'The Goblet 29-43',
   world: 'Meteor — Zeromus',
-  description: 'KANADE 7周年記念イベント Day1！ゲストにルガテッド（Roegadyn Symphonic Ensemble）様をお迎えして開催✨',
+  description: 'KANADE 7周年記念イベント Day1！ゲストにルガテット（Roegadyn Symphonic Ensemble）様をお迎えして開催✨',
   fullDescription: `#FF14_KANADE もついに7周年！🎆 今年は盛大に2日間での開催だよ🔥
 
 Day1 は Meteor DC Zeromus ゴブレットビュート 29-43 にて開催！
 
-ゲスト: #ルガテッド（Roegadyn Symphonic Ensemble）様
+ゲスト: #ルガテット（Roegadyn Symphonic Ensemble）様
 
 出演: Rate Pino / Homucifer Re / Ram Minakaze / Mirka Flory / Elna Elmeria / Hana Fluffy
 

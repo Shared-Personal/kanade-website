@@ -3,8 +3,8 @@ import { parseHashtags, hashtagUrl } from '../parseHashtags'
 
 describe('hashtagUrl', () => {
   it('builds the X hashtag search URL for a Japanese tag', () => {
-    expect(hashtagUrl('ルガテッド')).toBe(
-      'https://x.com/hashtag/%E3%83%AB%E3%82%AC%E3%83%86%E3%83%83%E3%83%89?src=hashtag_click',
+    expect(hashtagUrl('ルガテット')).toBe(
+      'https://x.com/hashtag/%E3%83%AB%E3%82%AC%E3%83%86%E3%83%83%E3%83%88?src=hashtag_click',
     )
   })
 
@@ -23,14 +23,14 @@ describe('parseHashtags', () => {
   })
 
   it('extracts a Japanese hashtag and stops at the following character', () => {
-    const segments = parseHashtags('ゲスト: #ルガテッド（Roegadyn）様')
+    const segments = parseHashtags('ゲスト: #ルガテット（Roegadyn）様')
     expect(segments).toEqual([
       { type: 'text', value: 'ゲスト: ' },
       {
         type: 'hashtag',
-        value: '#ルガテッド',
-        tag: 'ルガテッド',
-        href: 'https://x.com/hashtag/%E3%83%AB%E3%82%AC%E3%83%86%E3%83%83%E3%83%89?src=hashtag_click',
+        value: '#ルガテット',
+        tag: 'ルガテット',
+        href: 'https://x.com/hashtag/%E3%83%AB%E3%82%AC%E3%83%86%E3%83%83%E3%83%88?src=hashtag_click',
       },
       { type: 'text', value: '（Roegadyn）様' },
     ])
