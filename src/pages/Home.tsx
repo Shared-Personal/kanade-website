@@ -174,7 +174,7 @@ function UpcomingEvents() {
         <div className={`text-center reveal-fade${cardsInView ? ' is-visible' : ''} reveal-delay-3`}>
           <Link to="/events" className="btn-ghost inline-flex items-center gap-2">
             <Calendar size={16} />
-            {t('すべてのイベントを見る', 'View All Events')}
+            {t('開催予定のイベントをすべて見る', 'View All Upcoming Events')}
           </Link>
         </div>
       </div>

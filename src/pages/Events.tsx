@@ -106,7 +106,7 @@ function EventCard({ event, index, isRemote }: { event: Event; index: number; is
 
 export default function Events() {
   useSEO({ title: 'Events — KANADE', description: 'Live performances across Eorzea', url: '/events' })
-  const [filter, setFilter] = useState<Filter>('all')
+  const [filter, setFilter] = useState<Filter>('upcoming')
   const { t } = useLang()
   const { ref: filtersRef, inView: filtersInView } = useInView()
   const remoteState = useRemoteEvents()
