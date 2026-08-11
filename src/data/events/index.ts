@@ -4,13 +4,17 @@ import { parseJstHoursMinutes } from '../../utils/parseJstTime'
 import { kanadeLive2026 } from './2026-04-18-kanade-live'
 import { housingTour77 } from './2026-04-19-housing-tour-77'
 import { kanadeRabbitPop2026 } from './2026-05-30-kanade-rabbit-pop'
+import { kanade7thAnniversaryDay1 } from './2026-08-15-kanade-7th-anniversary-day1'
+import { kanade7thAnniversaryDay2 } from './2026-08-22-kanade-7th-anniversary-day2'
 
-export { kanadeLive2026, housingTour77, kanadeRabbitPop2026 }
+export { kanadeLive2026, housingTour77, kanadeRabbitPop2026, kanade7thAnniversaryDay1, kanade7thAnniversaryDay2 }
 
 export const events = [
   kanadeLive2026,
   housingTour77,
   kanadeRabbitPop2026,
+  kanade7thAnniversaryDay1,
+  kanade7thAnniversaryDay2,
 ]
 
 export function getEventBySlug(slug: string) {
