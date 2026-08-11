@@ -4,15 +4,33 @@ import { parseJstHoursMinutes } from '../../utils/parseJstTime'
 import { kanadeLive2026 } from './2026-04-18-kanade-live'
 import { housingTour77 } from './2026-04-19-housing-tour-77'
 import { kanadeRabbitPop2026 } from './2026-05-30-kanade-rabbit-pop'
+import { umiNoSokoNeIro } from './2026-07-11-umi-no-soko-ne-iro'
+import { rapiMatsuri2026 } from './2026-07-18-rapi-matsuri'
+import { housingTour79 } from './2026-07-26-housing-tour-79'
+import { kukuriYoseAmayoNoTsuki } from './2026-08-11-kukuri-yose-amayo-no-tsuki'
 import { kanade7thAnniversaryDay1 } from './2026-08-15-kanade-7th-anniversary-day1'
 import { kanade7thAnniversaryDay2 } from './2026-08-22-kanade-7th-anniversary-day2'
 
-export { kanadeLive2026, housingTour77, kanadeRabbitPop2026, kanade7thAnniversaryDay1, kanade7thAnniversaryDay2 }
+export {
+  kanadeLive2026,
+  housingTour77,
+  kanadeRabbitPop2026,
+  umiNoSokoNeIro,
+  rapiMatsuri2026,
+  housingTour79,
+  kukuriYoseAmayoNoTsuki,
+  kanade7thAnniversaryDay1,
+  kanade7thAnniversaryDay2,
+}
 
 export const events = [
   kanadeLive2026,
   housingTour77,
   kanadeRabbitPop2026,
+  umiNoSokoNeIro,
+  rapiMatsuri2026,
+  housingTour79,
+  kukuriYoseAmayoNoTsuki,
   kanade7thAnniversaryDay1,
   kanade7thAnniversaryDay2,
 ]
