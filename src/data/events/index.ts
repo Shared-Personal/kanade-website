@@ -10,6 +10,8 @@ import { housingTour79 } from './2026-07-26-housing-tour-79'
 import { kukuriYoseAmayoNoTsuki } from './2026-08-11-kukuri-yose-amayo-no-tsuki'
 import { kanade7thAnniversaryDay1 } from './2026-08-15-kanade-7th-anniversary-day1'
 import { kanade7thAnniversaryDay2 } from './2026-08-22-kanade-7th-anniversary-day2'
+import { kanadeShurei } from './2026-10-03-kanade-shurei'
+import { emsKanadeCollab } from './2026-10-17-ems-kanade-collab'
 
 export {
   kanadeLive2026,
@@ -21,6 +23,8 @@ export {
   kukuriYoseAmayoNoTsuki,
   kanade7thAnniversaryDay1,
   kanade7thAnniversaryDay2,
+  kanadeShurei,
+  emsKanadeCollab,
 }
 
 export const events = [
@@ -33,6 +37,8 @@ export const events = [
   kukuriYoseAmayoNoTsuki,
   kanade7thAnniversaryDay1,
   kanade7thAnniversaryDay2,
+  kanadeShurei,
+  emsKanadeCollab,
 ]
 
 export function getEventBySlug(slug: string) {
