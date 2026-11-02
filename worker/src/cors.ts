@@ -3,7 +3,7 @@ import type { Env } from './types'
 export function corsHeaders(env: Env): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': env.CORS_ORIGIN,
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, X-API-Key',
   }
 }

@@ -1,5 +1,6 @@
 export interface Env {
   DB: D1Database
+  MEDIA: R2Bucket
   BOT_API_KEY: string
   CORS_ORIGIN: string
 }
@@ -27,6 +28,7 @@ export interface D1Event {
   tags: string | null          // JSON: '["Live","Concert"]'
   screenshots: string | null   // JSON: '[{"src":"...","caption":"..."}]'
   discord_event_id: number | null
+  discord_event_ref: string | null
   created_at: string
   updated_at: string
 }
@@ -62,7 +64,20 @@ export interface BotEventPayload {
   event_end: string
   location?: string           // e.g. "Goblet 1-1 — Mana — Titan"
   tweet_url?: string
-  discord_event_id?: number
+  description?: string
+  poster_image?: string       // URL returned by POST /api/media
+  discord_event_ref?: string  // Discord scheduled event ID as a string of digits
+  discord_event_id?: number   // legacy, ignored
+}
+
+/** Payload the Discord bot PATCHes to /api/events/by-discord/:ref — all optional */
+export interface BotEventPatch {
+  title?: string
+  event_start?: string
+  event_end?: string
+  location?: string
+  description?: string
+  poster_image?: string
 }
 
 /** Admin PATCH payload — all fields are optional */

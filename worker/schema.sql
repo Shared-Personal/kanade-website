@@ -26,9 +26,12 @@ CREATE TABLE IF NOT EXISTS events (
   screenshots      TEXT,
 
   discord_event_id INTEGER,
+  discord_event_ref TEXT,
   created_at       TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at       TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS events_discord_event_ref ON events(discord_event_ref);
 
 CREATE TRIGGER IF NOT EXISTS events_updated_at
 AFTER UPDATE ON events
