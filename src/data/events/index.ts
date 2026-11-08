@@ -12,6 +12,7 @@ import { kanade7thAnniversaryDay1 } from './2026-08-15-kanade-7th-anniversary-da
 import { kanade7thAnniversaryDay2 } from './2026-08-22-kanade-7th-anniversary-day2'
 import { kanadeShurei } from './2026-10-03-kanade-shurei'
 import { emsKanadeCollab } from './2026-10-17-ems-kanade-collab'
+import { masinBirthday2026 } from './2026-11-14-masin-birthday'
 
 export {
   kanadeLive2026,
@@ -25,6 +26,7 @@ export {
   kanade7thAnniversaryDay2,
   kanadeShurei,
   emsKanadeCollab,
+  masinBirthday2026,
 }
 
 export const events = [
@@ -39,6 +41,7 @@ export const events = [
   kanade7thAnniversaryDay2,
   kanadeShurei,
   emsKanadeCollab,
+  masinBirthday2026,
 ]
 
 export function getEventBySlug(slug: string) {
