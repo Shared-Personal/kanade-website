@@ -8,18 +8,19 @@ import { splitLocation } from '../location'
 import { validateBotCreate } from '../validateBotPayload'
 
 export async function handlePostEvent(request: Request, env: Env): Promise<Response> {
-  const authError = requireApiKey(request, env)
+  const authError = await requireApiKey(request, env)
   if (authError) return authError
 
-  let body: BotEventPayload
+  let raw: unknown
   try {
-    body = await request.json() as BotEventPayload
+    raw = await request.json()
   } catch {
     return jsonResponse({ error: 'Invalid JSON' }, env, 400)
   }
 
-  const invalid = validateBotCreate(body)
+  const invalid = validateBotCreate(raw)
   if (invalid) return jsonResponse({ error: invalid }, env, 400)
+  const body = raw as BotEventPayload
 
   const { date, time } = parseIsoToJst(body.event_start)
   const { time: endTime } = parseIsoToJst(body.event_end)

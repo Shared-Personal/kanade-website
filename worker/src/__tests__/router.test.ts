@@ -39,6 +39,35 @@ describe('router', () => {
     expect(media.get).toHaveBeenCalledOnce()
   })
 
+  it('404s on malformed percent-escapes in media paths instead of throwing', async () => {
+    const { env } = fakeEnv()
+    const res = await worker.fetch(new Request(`${API_ORIGIN}/media/%E0%A4%A`), env)
+    expect(res.status).toBe(404)
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+  })
+
+  it('decodes percent-encoded slugs before looking them up', async () => {
+    const db = fakeDb([null])
+    const { env } = fakeEnv(db)
+    await worker.fetch(new Request(`${API_ORIGIN}/api/events/${encodeURIComponent('奏-2026-11-14')}`), env)
+    expect(db.calls[0].args).toEqual(['奏-2026-11-14'])
+  })
+
+  it('returns a generic 500 with no internal details when a handler throws', async () => {
+    const { env } = fakeEnv()
+    ;(env as { DB: unknown }).DB = { prepare() { throw new Error('secret internals') } }
+    const res = await worker.fetch(new Request(`${API_ORIGIN}/api/events`), env)
+    expect(res.status).toBe(500)
+    expect(await res.text()).not.toContain('secret internals')
+  })
+
+  it('sends security headers on JSON responses', async () => {
+    const { env } = fakeEnv()
+    const res = await worker.fetch(new Request(`${API_ORIGIN}/api/nope`), env)
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(res.headers.get('Content-Security-Policy')).toContain("default-src 'none'")
+  })
+
   it('advertises DELETE in CORS preflight', async () => {
     const { env } = fakeEnv()
     const res = await worker.fetch(new Request(`${API_ORIGIN}/api/events`, { method: 'OPTIONS' }), env)

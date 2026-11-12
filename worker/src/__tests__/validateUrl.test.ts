@@ -26,6 +26,19 @@ describe('isSafeImage', () => {
     expect(isSafeImage('../../etc/passwd')).toBe(false)
     expect(isSafeImage('\\\\evil.example.com\\x.png')).toBe(false)
   })
+
+  it('rejects whitespace and control characters that browsers strip', () => {
+    expect(isSafeImage(' javascript:alert(1)')).toBe(false)
+    expect(isSafeImage('/\t/evil.example.com/x.png')).toBe(false)
+    expect(isSafeImage('media/a\nb.png')).toBe(false)
+    expect(isSafeLink('https://x.com/a b')).toBe(false)
+    expect(isSafeLink(' https://x.com/')).toBe(false)
+  })
+
+  it('rejects non-string values', () => {
+    expect(isSafeImage(5 as unknown as string)).toBe(false)
+    expect(isSafeLink({} as unknown as string)).toBe(false)
+  })
 })
 
 describe('findInvalidUrlField', () => {

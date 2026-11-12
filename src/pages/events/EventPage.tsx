@@ -18,6 +18,7 @@ import { EventDateBlock, EventMeta, EventTags } from '../../components/events'
 import { buildEventJsonLd } from '../../utils/eventJsonLd'
 import { parseHashtags } from '../../utils/parseHashtags'
 import { useRemoteEvents } from '../../hooks/useRemoteEvents'
+import { safeExternalUrl } from '../../utils/safeExternalUrl'
 
 /** Renders text with hashtags linked to their X hashtag search page. */
 function HashtagText({ text }: { text: string }) {
@@ -141,6 +142,11 @@ export default function EventDetail() {
   const isPast = !ongoing && isEventPast(event)
   const date = parseEventDate(event.date)
 
+  // Remote (bot-synced) events supply these links, so only render http(s) URLs.
+  const streamLink = safeExternalUrl(event.streamLink)
+  const ticketLink = safeExternalUrl(event.ticketLink)
+  const twitterLink = safeExternalUrl(event.twitterLink)
+
   const eventMembers = (event.memberIds ?? [])
     .map(id => memberMap.get(id))
     .filter((m): m is Member => m !== undefined)
@@ -236,9 +242,9 @@ export default function EventDetail() {
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                  {event.streamLink && (
+                  {streamLink && (
                     <a
-                      href={event.streamLink}
+                      href={streamLink}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-primary inline-flex items-center gap-2 text-xs py-2 px-5"
@@ -247,9 +253,9 @@ export default function EventDetail() {
                       {t('配信を見る', 'Watch Stream')}
                     </a>
                   )}
-                  {event.ticketLink && event.ticketLink !== '#' && (
+                  {ticketLink && (
                     <a
-                      href={event.ticketLink}
+                      href={ticketLink}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-primary inline-flex items-center gap-2 text-xs py-2 px-5"
@@ -258,9 +264,9 @@ export default function EventDetail() {
                       {t('チケット', 'Tickets')}
                     </a>
                   )}
-                  {event.twitterLink && (
+                  {twitterLink && (
                     <a
-                      href={event.twitterLink}
+                      href={twitterLink}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="glass inline-flex items-center gap-2 text-xs py-2 px-5 rounded-full

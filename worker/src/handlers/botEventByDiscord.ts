@@ -6,6 +6,7 @@ import { parseIsoToJst } from '../parseIso'
 import { splitLocation } from '../location'
 import { isSafeImage } from '../validateUrl'
 import { mediaKeyFromUrl } from '../media'
+import { LIMITS, checkString, firstError, isPlainObject } from '../validateFields'
 
 type PatchPlan = { clauses: string[]; values: unknown[] } | { error: string }
 
@@ -14,6 +15,17 @@ type PatchPlan = { clauses: string[]; values: unknown[] } | { error: string }
  * accepted; the slug and admin enrichment fields are never touched.
  */
 export function buildBotPatch(body: BotEventPatch): PatchPlan {
+  if (!isPlainObject(body)) return { error: 'Body must be a JSON object' }
+  const typeError = firstError(
+    checkString('title', body.title, LIMITS.title),
+    checkString('event_start', body.event_start, LIMITS.isoDatetime),
+    checkString('event_end', body.event_end, LIMITS.isoDatetime),
+    checkString('location', body.location, LIMITS.location),
+    checkString('description', body.description, LIMITS.description),
+    checkString('poster_image', body.poster_image, LIMITS.url),
+  )
+  if (typeError) return { error: typeError }
+
   const clauses: string[] = []
   const values: unknown[] = []
   const set = (col: string, val: unknown) => { clauses.push(`${col} = ?`); values.push(val) }
@@ -55,7 +67,7 @@ export function buildBotPatch(body: BotEventPatch): PatchPlan {
 }
 
 export async function handlePatchByDiscord(ref: string, request: Request, env: Env): Promise<Response> {
-  const authError = requireApiKey(request, env)
+  const authError = await requireApiKey(request, env)
   if (authError) return authError
 
   let body: BotEventPatch
@@ -81,7 +93,7 @@ export async function handlePatchByDiscord(ref: string, request: Request, env: E
 }
 
 export async function handleDeleteByDiscord(ref: string, request: Request, env: Env): Promise<Response> {
-  const authError = requireApiKey(request, env)
+  const authError = await requireApiKey(request, env)
   if (authError) return authError
 
   const row = await env.DB.prepare('SELECT id, poster_image FROM events WHERE discord_event_ref = ?')

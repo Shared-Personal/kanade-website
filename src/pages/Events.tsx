@@ -117,16 +117,23 @@ export default function Events() {
   )
   const isLoading = remoteState.status === 'loading'
 
-  // Static events win on slug collision — prevents duplicate display if a static
-  // event was also created by the bot before the static file existed.
+  // Static events win on slug or announcement-tweet collision — prevents duplicate
+  // display if the bot also created an event (with its own slug format) for the same
+  // announcement before the static file existed.
   const staticSlugs = useMemo(() => new Set(staticEvents.map(e => e.slug)), [])
+  const staticTwitterLinks = useMemo(
+    () => new Set(staticEvents.flatMap(e => (e.twitterLink ? [e.twitterLink] : []))),
+    [],
+  )
 
   const allEvents = useMemo(
     () => [
       ...staticEvents,
-      ...remoteEvents.filter(e => !staticSlugs.has(e.slug)),
+      ...remoteEvents.filter(e =>
+        !staticSlugs.has(e.slug) && !(e.twitterLink && staticTwitterLinks.has(e.twitterLink)),
+      ),
     ],
-    [remoteEvents, staticSlugs],
+    [remoteEvents, staticSlugs, staticTwitterLinks],
   )
 
   const remoteSlugSet = useMemo(() => new Set(remoteEvents.map(e => e.slug)), [remoteEvents])

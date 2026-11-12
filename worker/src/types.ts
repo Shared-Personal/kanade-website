@@ -1,8 +1,15 @@
+/** Workers Rate Limiting binding (configured in wrangler.toml). */
+export interface RateLimiter {
+  limit(options: { key: string }): Promise<{ success: boolean }>
+}
+
 export interface Env {
   DB: D1Database
   MEDIA: R2Bucket
   BOT_API_KEY: string
   CORS_ORIGIN: string
+  /** Optional so local dev and tests work without the binding. */
+  AUTH_LIMITER?: RateLimiter
 }
 
 /** Raw row as stored in D1 — all JSON arrays are serialized strings */

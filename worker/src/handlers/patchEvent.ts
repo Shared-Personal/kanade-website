@@ -3,17 +3,45 @@ import { requireAdminPassword } from '../auth'
 import { mapD1EventToResponse } from '../mapEvent'
 import { jsonResponse } from '../cors'
 import { findInvalidUrlField } from '../validateUrl'
+import {
+  LIMITS, checkBannerPosition, checkIdArray, checkScreenshots, checkString,
+  checkStringArray, firstError, isPlainObject,
+} from '../validateFields'
+
+/** Returns an error message if any field has the wrong type or size, else null. */
+export function validateEnrich(body: unknown): string | null {
+  if (!isPlainObject(body)) return 'Body must be a JSON object'
+  return firstError(
+    checkString('fullDescription', body.fullDescription, LIMITS.fullDescription),
+    checkString('description',     body.description,     LIMITS.description),
+    checkString('venue',           body.venue,           LIMITS.venue),
+    checkString('world',           body.world,           LIMITS.world),
+    checkString('ticketLink',      body.ticketLink,      LIMITS.url),
+    checkString('twitterLink',     body.twitterLink,     LIMITS.url),
+    checkString('streamLink',      body.streamLink,      LIMITS.url),
+    checkString('bannerImage',     body.bannerImage,     LIMITS.url),
+    checkString('posterImage',     body.posterImage,     LIMITS.url),
+    checkBannerPosition(body.bannerPosition),
+    checkStringArray('tags', body.tags, LIMITS.tags, LIMITS.tag),
+    checkIdArray('memberIds', body.memberIds, LIMITS.memberIds),
+    checkScreenshots(body.screenshots),
+  )
+}
 
 export async function handlePatchEvent(slug: string, request: Request, env: Env): Promise<Response> {
-  const authError = requireAdminPassword(request, env)
+  const authError = await requireAdminPassword(request, env)
   if (authError) return authError
 
-  let body: EnrichPayload
+  let raw: unknown
   try {
-    body = await request.json() as EnrichPayload
+    raw = await request.json()
   } catch {
     return jsonResponse({ error: 'Invalid JSON' }, env, 400)
   }
+
+  const typeError = validateEnrich(raw)
+  if (typeError) return jsonResponse({ error: typeError }, env, 400)
+  const body = raw as EnrichPayload
 
   const invalidField = findInvalidUrlField([
     ['ticketLink',  body.ticketLink,  'link'],

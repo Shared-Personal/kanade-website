@@ -14,3 +14,11 @@ CORS_ORIGIN = "https://kanade-website.pages.dev"
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "kanade-media"
+
+# Per-IP limit on every authenticated request (bot, admin, auth-check).
+# Slows API-key guessing; the bot and the admin UI stay far below it.
+# period must be 10 or 60 seconds. Counters are per Cloudflare location.
+[[ratelimits]]
+name = "AUTH_LIMITER"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }

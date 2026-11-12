@@ -3,7 +3,7 @@ import { API_URL } from './config'
 
 /**
  * Remote (D1) event IDs are offset by this value to avoid collisions with
- * static event IDs, which are small hand-assigned integers (currently 1–6).
+ * static event IDs, which are small hand-assigned integers.
  */
 export const STATIC_IDS_RESERVED_BELOW = 10_000
 

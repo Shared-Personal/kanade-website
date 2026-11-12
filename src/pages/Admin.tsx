@@ -92,6 +92,7 @@ export default function Admin() {
         headers: { 'X-API-Key': key },
       })
       if (authRes.status === 401) throw new Error('Invalid API key')
+      if (authRes.status === 429) throw new Error('Too many attempts. Wait a minute and try again.')
       if (!authRes.ok) throw new Error(`HTTP ${authRes.status}`)
 
       const res = await fetch(`${API_URL}/events`)
@@ -123,7 +124,7 @@ export default function Admin() {
     setSaveError('')
     setSaveSuccess('')
     try {
-      const res = await fetch(`${API_URL}/events/${editingSlug}`, {
+      const res = await fetch(`${API_URL}/events/${encodeURIComponent(editingSlug)}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -132,7 +133,7 @@ export default function Admin() {
         body: JSON.stringify(buildPatchBody(form)),
       })
       if (!res.ok) {
-        const body = await res.json() as { error?: string }
+        const body = await res.json().catch(() => ({})) as { error?: string }
         throw new Error(body.error ?? `HTTP ${res.status}`)
       }
       const updated = await res.json() as unknown

@@ -3,8 +3,16 @@
  * site visitor, so they must never carry javascript:, data:, or other schemes.
  */
 
+/**
+ * Browsers strip leading/trailing whitespace and remove tabs/newlines anywhere in
+ * a URL, so " javascript:" or "/\t/evil.com" would slip past the checks below.
+ * A stored URL never needs any of these characters.
+ */
+const WHITESPACE_OR_CONTROL = /[\s\x00-\x1f\x7f]/
+
 /** Links (ticket, stream, twitter): absolute https only. */
 export function isSafeLink(value: string): boolean {
+  if (typeof value !== 'string' || WHITESPACE_OR_CONTROL.test(value)) return false
   try {
     return new URL(value).protocol === 'https:'
   } catch {
@@ -14,6 +22,7 @@ export function isSafeLink(value: string): boolean {
 
 /** Images may also be site-relative paths like "media/events/x/poster.webp". */
 export function isSafeImage(value: string): boolean {
+  if (typeof value !== 'string' || WHITESPACE_OR_CONTROL.test(value)) return false
   if (isSafeLink(value)) return true
   // Relative path: no scheme, no protocol-relative "//", no path traversal, no
   // backslashes (browsers normalize "\\host\x" toward a protocol-relative URL).
