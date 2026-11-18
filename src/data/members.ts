@@ -42,6 +42,8 @@ export const members: Member[] = [
     bio: 'Passionate and precise, Shia Connor pours heart into every routine, moving with a conviction that resonates deeply with every crowd.',
     bioJa: '情熱と精密さを兼ね備え、心を込めたパフォーマンスで観客の共感を呼ぶ。',
     color: 'from-kanade-blush/25 to-kanade-gold/15',
+    image: 'media/members/Shia Connor/Shia Connor.webp',
+    imagePosition: '50% 30%',
   },
   {
     id: 2,
