@@ -12,7 +12,7 @@ public/media/events/8.15.2026-kanade-7th-anniversary-day1/banner.webp
 ## Adding an image
 
 1. Put the `.jpg` / `.jpeg` / `.png` here, in the same folder layout it should have under `public/`.
-2. Run `npm run optimize-images`.
+2. Run `npm run optimize-images` (or just `npm run build`, which runs it first; it is skipped on Cloudflare/CI).
 3. Reference the `.webp` path in code, e.g. `media/events/<folder>/banner.webp`.
 
 ## Re-optimizing

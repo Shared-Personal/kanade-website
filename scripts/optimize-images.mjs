@@ -32,6 +32,10 @@ const TARGETS = [
 
 const args = process.argv.slice(2)
 const force = args.includes('--force')
+// Used by `prebuild`: CI checkouts give every file the same mtime, so the
+// up-to-date check is meaningless there, and the committed .webp files are already final.
+const skipInCi = args.includes('--skip-in-ci')
+const inCi = Boolean(process.env.CI || process.env.CF_PAGES)
 const filter = args.find(a => !a.startsWith('--'))?.replaceAll('\\', '/')
 
 const fmtKB = (bytes) => `${(bytes / 1024).toFixed(0)}K`
@@ -71,6 +75,10 @@ async function convert(srcAbs, maxWidth, quality) {
 }
 
 async function main() {
+  if (skipInCi && inCi) {
+    console.log('optimize-images: CI detected, skipping (committed .webp files are used as-is).')
+    return
+  }
   console.log(`Optimizing assets-src/ -> public/${force ? '  (--force)' : ''}${filter ? `  (filter: ${filter})` : ''}\n`)
   let converted = 0
   let skipped = 0
