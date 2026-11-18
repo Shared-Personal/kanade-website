@@ -19,16 +19,19 @@ import { RoleBadge } from '../components/RoleBadge'
 
 const MEMBER_CARD_INVIEW_OPTS = { threshold: 0.1 }
 
-const FLIP_DURATION = '0.5s'
+const FLIP_MS = 500
 const CARD_MIN_HEIGHT = '320px'
 // `visibility` toggling (not display:none) is intentional: display:none removes the element
 // from the stacking context and breaks the CSS 3D flip — the rotated back face disappears
 // instead of rotating into view. visibility preserves layout while hiding the face.
+// The switch is delayed to the halfway point (90°, card edge-on); switching at once would
+// hide the front before it turns, leaving the card blank for the first half of the flip.
 const CARD_FACE_STYLE: React.CSSProperties = {
   background: 'rgba(255,255,255,0.05)',
   boxShadow: '0 4px 24px rgba(0,0,0,0.2)',
   backfaceVisibility: 'hidden',
   WebkitBackfaceVisibility: 'hidden',
+  transition: `visibility 0s linear ${FLIP_MS / 2}ms`,
 }
 
 function PageHeader() {
@@ -90,7 +93,7 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
         className="relative w-full"
         style={{
           transformStyle: 'preserve-3d',
-          transition: `transform ${FLIP_DURATION}`,
+          transition: `transform ${FLIP_MS}ms`,
           transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
           minHeight: CARD_MIN_HEIGHT,
         }}
