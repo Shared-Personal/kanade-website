@@ -8,15 +8,7 @@ import { handlePostMedia, handleGetMedia, MEDIA_KEY_RE } from './media'
 import { handleOptions, jsonResponse, notFound } from './cors'
 import { requireApiKey } from './auth'
 import { isValidDiscordRef } from './discordRef'
-
-/** decodeURIComponent throws on malformed escapes like "%E0%A4%A". */
-function safeDecode(value: string): string | null {
-  try {
-    return decodeURIComponent(value)
-  } catch {
-    return null
-  }
-}
+import { safeDecode } from './safeDecode'
 
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url)

@@ -1,6 +1,7 @@
 import type { Env } from './types'
 import { requireApiKey } from './auth'
 import { jsonResponse, notFound } from './cors'
+import { safeDecode } from './safeDecode'
 
 export const MAX_MEDIA_BYTES = 10 * 1024 * 1024
 
@@ -52,8 +53,8 @@ export function mediaKeyFromUrl(url: string | null | undefined, origin: string):
     return null
   }
   if (parsed.origin !== origin || !parsed.pathname.startsWith('/media/')) return null
-  const key = decodeURIComponent(parsed.pathname.slice('/media/'.length))
-  return MEDIA_KEY_RE.test(key) ? key : null
+  const key = safeDecode(parsed.pathname.slice('/media/'.length))
+  return key !== null && MEDIA_KEY_RE.test(key) ? key : null
 }
 
 export async function handlePostMedia(request: Request, env: Env): Promise<Response> {

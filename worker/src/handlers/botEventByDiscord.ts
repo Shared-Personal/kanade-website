@@ -80,6 +80,13 @@ export async function handlePatchByDiscord(ref: string, request: Request, env: E
   const plan = buildBotPatch(body)
   if ('error' in plan) return jsonResponse({ error: plan.error }, env, 400)
 
+  // Read the poster being replaced before the UPDATE overwrites it.
+  const before = body.poster_image === undefined
+    ? null
+    : await env.DB.prepare('SELECT poster_image FROM events WHERE discord_event_ref = ?')
+        .bind(ref)
+        .first<{ poster_image: string | null }>()
+
   await env.DB.prepare(`UPDATE events SET ${plan.clauses.join(', ')} WHERE discord_event_ref = ?`)
     .bind(...plan.values, ref)
     .run()
@@ -89,7 +96,19 @@ export async function handlePatchByDiscord(ref: string, request: Request, env: E
     .first<D1Event>()
 
   if (!row) return jsonResponse({ error: 'Event not found' }, env, 404)
+
+  const oldPoster = before?.poster_image
+  const oldKey = mediaKeyFromUrl(oldPoster, new URL(request.url).origin)
+  if (oldKey && oldPoster && isUnreferenced(oldPoster, row)) await env.MEDIA.delete(oldKey)
+
   return jsonResponse(mapD1EventToResponse(row), env)
+}
+
+/** True if the event no longer uses `url` as its poster, banner or a screenshot. */
+function isUnreferenced(url: string, row: D1Event): boolean {
+  return row.poster_image !== url
+    && row.banner_image !== url
+    && !(row.screenshots ?? '').includes(JSON.stringify(url))
 }
 
 export async function handleDeleteByDiscord(ref: string, request: Request, env: Env): Promise<Response> {

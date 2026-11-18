@@ -49,6 +49,46 @@ describe('handlePatchByDiscord', () => {
     expect((await handlePatchByDiscord(REF, req, env)).status).toBe(404)
   })
 
+  describe('when the poster is replaced', () => {
+    const NEW_POSTER = `${API_ORIGIN}/media/events/aaaaaaaa-e89b-12d3-a456-426614174000.png`
+    const OWN_KEY = 'events/123e4567-e89b-12d3-a456-426614174000.jpg'
+    const updatedRow = (extra: Record<string, unknown> = {}) => ({
+      id: 7, slug: 's', source: 'bot', title: 't', date: '2026-12-05', time: '21:00 JST', end_time: null,
+      venue: '', world: '', description: '', full_description: null, ticket_link: null, twitter_link: null,
+      stream_link: null, banner_image: null, banner_position: null, poster_image: NEW_POSTER, member_ids: null,
+      tags: null, screenshots: null, discord_event_id: null, discord_event_ref: REF, created_at: '', updated_at: '',
+      ...extra,
+    })
+    const patch = (poster: string) => authedRequest(`/api/events/by-discord/${REF}`, {
+      method: 'PATCH', body: JSON.stringify({ poster_image: poster }),
+    })
+
+    it('deletes our old poster from R2', async () => {
+      const { env, media } = fakeEnv(fakeDb([{ poster_image: OWN_POSTER }, updatedRow()]))
+      expect((await handlePatchByDiscord(REF, patch(NEW_POSTER), env)).status).toBe(200)
+      expect(media.delete).toHaveBeenCalledWith(OWN_KEY)
+    })
+
+    it('keeps the old poster when it is unchanged or reused as the banner or a screenshot', async () => {
+      const cases = [
+        updatedRow({ poster_image: OWN_POSTER }),
+        updatedRow({ banner_image: OWN_POSTER }),
+        updatedRow({ screenshots: JSON.stringify([{ src: OWN_POSTER }]) }),
+      ]
+      for (const row of cases) {
+        const { env, media } = fakeEnv(fakeDb([{ poster_image: OWN_POSTER }, row]))
+        await handlePatchByDiscord(REF, patch(String(row.poster_image)), env)
+        expect(media.delete).not.toHaveBeenCalled()
+      }
+    })
+
+    it('never deletes foreign poster URLs', async () => {
+      const { env, media } = fakeEnv(fakeDb([{ poster_image: 'https://cdn.example.com/p.jpg' }, updatedRow()]))
+      await handlePatchByDiscord(REF, patch(NEW_POSTER), env)
+      expect(media.delete).not.toHaveBeenCalled()
+    })
+  })
+
   it('requires the API key', async () => {
     const { env } = fakeEnv()
     const req = new Request(`${API_ORIGIN}/api/events/by-discord/${REF}`, { method: 'PATCH', body: '{}' })

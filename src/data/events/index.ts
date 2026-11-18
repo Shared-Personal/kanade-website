@@ -14,21 +14,6 @@ import { kanadeShurei } from './2026-10-03-kanade-shurei'
 import { emsKanadeCollab } from './2026-10-17-ems-kanade-collab'
 import { masinBirthday2026 } from './2026-11-14-masin-birthday'
 
-export {
-  kanadeLive2026,
-  housingTour77,
-  kanadeRabbitPop2026,
-  umiNoSokoNeIro,
-  rapiMatsuri2026,
-  housingTour79,
-  kukuriYoseAmayoNoTsuki,
-  kanade7thAnniversaryDay1,
-  kanade7thAnniversaryDay2,
-  kanadeShurei,
-  emsKanadeCollab,
-  masinBirthday2026,
-}
-
 export const events = [
   kanadeLive2026,
   housingTour77,
@@ -48,27 +33,31 @@ export function getEventBySlug(slug: string) {
   return events.find(e => e.slug === slug)
 }
 
-export function getEventById(id: number) {
-  return events.find(e => e.id === id)
-}
-
 // Japan Standard Time is UTC+9 with no daylight saving time.
 const JST_HOURS_AHEAD_OF_UTC = 9
 
-function eventStartUtcMs(event: { date: string; time: string }): number {
-  const { hours, minutes } = parseJstHoursMinutes(event.time)
-  const [year, month, day] = event.date.split('-').map(Number)
+const DAY_MS = 24 * 60 * 60 * 1000
+const CLOCK_TIME = /\d{1,2}:\d{2}/
+
+/** UTC milliseconds for a JST clock time on the given YYYY-MM-DD date. */
+function jstToUtcMs(date: string, time: string): number {
+  const { hours, minutes } = parseJstHoursMinutes(time)
+  const [year, month, day] = date.split('-').map(Number)
   return Date.UTC(year, month - 1, day, hours - JST_HOURS_AHEAD_OF_UTC, minutes)
 }
 
-function eventEndUtcMs(event: { date: string; endTime?: string }): number | null {
-  if (!event.endTime) return null
-  const timeMatch = event.endTime.match(/(\d{1,2}):(\d{2})/)
-  if (!timeMatch) return null
-  const hours = parseInt(timeMatch[1], 10)
-  const minutes = parseInt(timeMatch[2], 10)
-  const [year, month, day] = event.date.split('-').map(Number)
-  return Date.UTC(year, month - 1, day, hours - JST_HOURS_AHEAD_OF_UTC, minutes)
+function eventStartUtcMs(event: { date: string; time: string }): number {
+  return jstToUtcMs(event.date, event.time)
+}
+
+/**
+ * Only the end *time* is stored, so an end at or before the start means the
+ * event runs past midnight (e.g. 22:00 → 01:00) and ends on the next day.
+ */
+function eventEndUtcMs(event: { date: string; time: string; endTime?: string }): number | null {
+  if (!event.endTime || !CLOCK_TIME.test(event.endTime)) return null
+  const end = jstToUtcMs(event.date, event.endTime)
+  return end > eventStartUtcMs(event) ? end : end + DAY_MS
 }
 
 /** Returns true if the event is currently in progress (between start and end time). */

@@ -2,59 +2,7 @@ import { useState, useCallback } from 'react'
 import type { Event } from '../data/events/types'
 import { API_URL } from '../data/config'
 import { mapRemoteEvent, mapRemoteEvents } from '../data/remoteEvents'
-
-interface EditForm {
-  description: string
-  fullDescription: string
-  venue: string
-  world: string
-  tags: string           // comma-separated: "Concert, Summer"
-  bannerImage: string
-  bannerPosition: string
-  posterImage: string
-  twitterLink: string
-  streamLink: string
-  ticketLink: string
-  memberIds: string      // comma-separated numbers: "1, 2, 3"
-}
-
-function emptyForm(event: Event): EditForm {
-  return {
-    description:     event.description ?? '',
-    fullDescription: event.fullDescription ?? '',
-    venue:           event.venue ?? '',
-    world:           event.world ?? '',
-    tags:            (event.tags ?? []).join(', '),
-    bannerImage:     event.bannerImage ?? '',
-    bannerPosition:  event.bannerPosition ?? '',
-    posterImage:     event.posterImage ?? '',
-    twitterLink:     event.twitterLink ?? '',
-    streamLink:      event.streamLink ?? '',
-    ticketLink:      event.ticketLink ?? '',
-    memberIds:       (event.memberIds ?? []).join(', '),
-  }
-}
-
-function buildPatchBody(form: EditForm) {
-  return {
-    description:     form.description || undefined,
-    fullDescription: form.fullDescription || undefined,
-    venue:           form.venue || undefined,
-    world:           form.world || undefined,
-    tags:            form.tags
-      ? form.tags.split(',').map(s => s.trim()).filter(Boolean)
-      : [],
-    bannerImage:     form.bannerImage || undefined,
-    bannerPosition:  form.bannerPosition || undefined,
-    posterImage:     form.posterImage || undefined,
-    twitterLink:     form.twitterLink || undefined,
-    streamLink:      form.streamLink || undefined,
-    ticketLink:      form.ticketLink || undefined,
-    memberIds:       form.memberIds
-      ? form.memberIds.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n))
-      : [],
-  }
-}
+import { buildPatchBody, emptyForm, type EditForm } from '../utils/adminForm'
 
 const TEXT_FIELDS: [keyof EditForm, string][] = [
   ['venue',           'Venue'],

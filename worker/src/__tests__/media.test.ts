@@ -47,6 +47,10 @@ describe('mediaKeyFromUrl', () => {
     expect(mediaKeyFromUrl('media/events/x/poster.webp', API_ORIGIN)).toBeNull()
     expect(mediaKeyFromUrl(null, API_ORIGIN)).toBeNull()
   })
+
+  it('returns null instead of throwing on malformed percent-escapes', () => {
+    expect(mediaKeyFromUrl(`${API_ORIGIN}/media/events/%E0%A4%A.jpg`, API_ORIGIN)).toBeNull()
+  })
 })
 
 describe('handlePostMedia', () => {
