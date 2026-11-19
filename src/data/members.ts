@@ -172,6 +172,9 @@ export const members: Member[] = [
     bio: 'Swift and spirited, Ram channels the energy of a fresh wind across the stage — uplifting and impossible to look away from.',
     bioJa: '舞台に新鮮な風を吹き込む躍動感あふれるパフォーマー。その勢いから目が離せない。',
     color: 'from-kanade-blush/20 to-kanade-mist/20',
+    image: 'media/members/Ram Minakaze/Ram Minakaze.webp',
+    imagePosition: '50% 5%',
+    imageZoom: 1.3,
   },
   {
     id: 3,
