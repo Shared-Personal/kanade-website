@@ -114,7 +114,13 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
-                style={{ objectPosition: member.imagePosition ?? '50% 20%' }}
+                style={{
+                  objectPosition: member.imagePosition ?? '50% 20%',
+                  ...(member.imageZoom && {
+                    transform: `scale(${member.imageZoom})`,
+                    transformOrigin: member.imagePosition ?? '50% 20%',
+                  }),
+                }}
               />
             </div>
           ) : (

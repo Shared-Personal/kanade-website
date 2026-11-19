@@ -15,6 +15,8 @@ export interface Member {
   eventIds?: number[]
   image?: string
   imagePosition?: string
+  /** Optional zoom factor for the member card image, scaled around imagePosition. */
+  imageZoom?: number
 }
 
 export const members: Member[] = [
@@ -32,7 +34,8 @@ export const members: Member[] = [
     color: 'from-kanade-rose/30 to-kanade-gold/20',
     link: '/',
     image: 'media/members/Shia Crawford/42945930-2513-479B-AA10-D7CECD536815.jfif.webp',
-    imagePosition: '50% 25%',
+    imagePosition: '59% 16%',
+    imageZoom: 3,
   },
   {
     id: 8,
