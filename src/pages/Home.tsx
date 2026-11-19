@@ -8,6 +8,7 @@ import { members } from '../data/members'
 import { useLang } from '../context/LanguageContext'
 import { useInView } from '../hooks/useInView'
 import { TILE_GRADIENTS } from '../data/constants'
+import { BASE_URL as BASE } from '../data/config'
 import { parseEventDate } from '../utils/parseEventDate'
 import { SITE_URL, TWITTER_URL } from '../data/config'
 
@@ -201,11 +202,27 @@ function FeaturedMembers() {
             className={`flex justify-center mb-10 reveal-scale reveal-delay-2${inView ? ' is-visible' : ''}`}
           >
             <div className="card text-center group w-64">
-              <div className={`w-20 h-20 mx-auto rounded-full bg-gradient-to-br ${representative.color}
-                              flex items-center justify-center mb-4 text-2xl font-serif
-                              text-kanade-cream/60 group-hover:scale-110 transition-transform duration-300`}>
-                {representative.name.charAt(0)}
-              </div>
+              {representative.image ? (
+                <div className="w-24 h-24 mx-auto rounded-full overflow-hidden mb-4 border border-white/10 shadow-lg
+                                group-hover:scale-110 transition-transform duration-300">
+                  <img
+                    src={`${BASE}${representative.image}`}
+                    alt={representative.name}
+                    width={96}
+                    height={96}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                    style={{ objectPosition: '50% 23%', transform: 'scale(2.6)', transformOrigin: '50% 23%' }}
+                  />
+                </div>
+              ) : (
+                <div className={`w-20 h-20 mx-auto rounded-full bg-gradient-to-br ${representative.color}
+                                flex items-center justify-center mb-4 text-2xl font-serif
+                                text-kanade-cream/60 group-hover:scale-110 transition-transform duration-300`}>
+                  {representative.name.charAt(0)}
+                </div>
+              )}
               <h3 className="font-serif text-lg text-kanade-cream font-light">
                 {representative.name}
               </h3>

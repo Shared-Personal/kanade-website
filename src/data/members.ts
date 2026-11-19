@@ -31,6 +31,8 @@ export const members: Member[] = [
     bioJa: 'KANADEの創設者であり団長。確かなビジョンと情熱で仲間を束ね、すべての舞台に全力を注ぐ。',
     color: 'from-kanade-rose/30 to-kanade-gold/20',
     link: '/',
+    image: 'media/members/Shia Crawford/42945930-2513-479B-AA10-D7CECD536815.jfif.webp',
+    imagePosition: '50% 25%',
   },
   {
     id: 8,
