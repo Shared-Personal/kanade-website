@@ -1,17 +1,20 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useSEO } from '../hooks/useSEO'
 import { Send, XIcon, Mail, MessageSquare, CheckCircle } from 'lucide-react'
 import { useLang } from '../context/LanguageContext'
 import { useInView } from '../hooks/useInView'
 
-import { TWITTER_URL, CONTACT_EMAIL, SITE_URL } from '../data/config'
+import { TWITTER_URL, CONTACT_EMAIL, SITE_URL, TURNSTILE_SITE_KEY } from '../data/config'
 import { contactSeo } from '../seo/pages'
 import {
-  CHARACTER_NAME_MAX, EMPTY_CONTACT_FORM, buildMailBody, validateContactForm,
+  CHARACTER_NAME_MAX, EMPTY_CONTACT_FORM, buildContactPayload, validateContactForm,
   type ContactError, type ContactErrors, type ContactField, type ContactForm,
 } from '../utils/contactForm'
+import { sendContact, type SendResult } from '../utils/sendContact'
+import { Turnstile, type TurnstileHandle } from '../components/Turnstile'
 
-type FormState = 'idle' | 'success'
+type FormState = 'idle' | 'sending' | 'success'
+type SendError = Exclude<SendResult, 'ok'>
 
 type FieldChange = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
 
@@ -19,15 +22,17 @@ function ContactCard({
   icon,
   label,
   value,
+  note,
   href,
 }: {
   icon: React.ReactNode
   label: string
   value: string
+  note?: string
   href?: string
 }) {
   const content = (
-    <div className="card flex items-center gap-4 group cursor-pointer">
+    <div className={`card flex items-center gap-4 group${href ? ' cursor-pointer' : ''}`}>
       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-kanade-blush/20 to-kanade-lavender/20
                       flex items-center justify-center flex-shrink-0 text-kanade-lavender
                       group-hover:from-kanade-blush/40 group-hover:to-kanade-lavender/40 transition-all duration-300">
@@ -36,6 +41,7 @@ function ContactCard({
       <div>
         <p className="text-kanade-sand/40 text-xs tracking-widest uppercase">{label}</p>
         <p className="text-kanade-cream text-sm mt-0.5 group-hover:text-kanade-blush transition-colors">{value}</p>
+        {note && <p className="text-kanade-sand/50 text-xs mt-1 leading-relaxed">{note}</p>}
       </div>
     </div>
   )
@@ -50,22 +56,21 @@ function ContactCard({
   return content
 }
 
-function SuccessMessage({ onReset }: { onReset: () => void }) {
+function SuccessMessage({ hasEmail, onReset }: { hasEmail: boolean; onReset: () => void }) {
   const { t } = useLang()
   return (
-    <div className="flex flex-col items-center justify-center py-12 text-center gap-4">
+    <div className="flex flex-col items-center justify-center py-12 text-center gap-4" role="status">
       <div className="w-14 h-14 rounded-full bg-gradient-to-br from-kanade-blush/30 to-kanade-lavender/30
                       flex items-center justify-center">
         <CheckCircle size={28} className="text-kanade-blush" />
       </div>
       <h3 className="font-serif text-xl text-kanade-cream font-light">
-        {t('メールクライアントが開きます', 'Your email client should open')}
+        {t('送信しました', 'Message sent')}
       </h3>
       <p className="text-kanade-sand/70 text-sm max-w-xs">
-        {t(
-          `メールアプリが起動しない場合は、直接 ${CONTACT_EMAIL} までご連絡ください。`,
-          `If your email client didn't open, please contact us directly at ${CONTACT_EMAIL}`
-        )}
+        {hasEmail
+          ? t('ありがとうございます。返信が必要な場合はメールでご連絡します。', "Thank you! If a reply is needed, we'll get back to you by email.")
+          : t('ありがとうございます。必要に応じてゲーム内でご連絡します。', "Thank you! If needed, we'll reach out to you in game.")}
       </p>
       <button onClick={onReset} className="btn-ghost mt-2">
         {t('もう一件送る', 'Send Another')}
@@ -124,24 +129,55 @@ function errorAria(errors: ContactErrors, field: ContactField) {
   }
 }
 
+function useSendErrorText() {
+  const { t } = useLang()
+  return (error: SendError): string => {
+    switch (error) {
+      case 'invalid':      return t('入力内容をご確認のうえ、もう一度お試しください', 'Please check the form and try again')
+      case 'verifyFailed': return t('認証に失敗しました。もう一度お試しください', 'Verification failed, please try again')
+      case 'rateLimited':  return t('送信回数が多すぎます。1分ほどお待ちください', 'Too many messages, please wait a minute')
+      case 'failed':       return t('送信できませんでした。時間をおいて再度お試しください', 'Could not send, please try again later')
+    }
+  }
+}
+
 function MessageForm({
   form,
   errors,
+  sending,
+  canSend,
+  sendError,
+  honeypotRef,
+  turnstile,
   onChange,
   onSubmit,
 }: {
   form: ContactForm
   errors: ContactErrors
+  sending: boolean
+  canSend: boolean
+  sendError: SendError | null
+  honeypotRef: React.RefObject<HTMLInputElement>
+  turnstile: React.ReactNode
   onChange: (e: FieldChange) => void
   onSubmit: (e: React.FormEvent) => void
 }) {
   const { t } = useLang()
+  const sendErrorText = useSendErrorText()
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={onSubmit} noValidate className="relative flex flex-col gap-5">
       <h2 className="font-serif text-xl text-kanade-cream/80 font-light mb-1">
         {t('メッセージを送る', 'Send a Message')}
       </h2>
+
+      {/* Honeypot: hidden from people and screen readers; bots that fill it are dropped. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] top-0 w-px h-px overflow-hidden">
+        <label>
+          Website
+          <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
 
       <div className="grid gap-5 sm:grid-cols-[1.6fr_1fr]">
         <div>
@@ -174,7 +210,7 @@ function MessageForm({
             name="world"
             value={form.world}
             onChange={onChange}
-            placeholder="Tonberry"
+            placeholder="Chocobo"
             className={fieldClass(errors, 'world')}
             autoComplete="off"
             spellCheck={false}
@@ -261,11 +297,18 @@ function MessageForm({
         <FieldError field="message" errors={errors} />
       </div>
 
+      {turnstile}
+
+      {sendError && (
+        <p role="alert" className="text-kanade-rose/80 text-sm">{sendErrorText(sendError)}</p>
+      )}
+
       <button
         type="submit"
-        className="btn-primary self-end inline-flex items-center gap-2"
+        disabled={!canSend || sending}
+        className="btn-primary self-end inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {t('送信する', 'Send Message')}
+        {sending ? t('送信中…', 'Sending…') : t('送信する', 'Send Message')}
         <Send size={14} />
       </button>
     </form>
@@ -276,13 +319,19 @@ const CONTACT_SEO = contactSeo(SITE_URL)
 
 export default function Contact() {
   useSEO(CONTACT_SEO)
-  const [form,   setForm]   = useState<ContactForm>(EMPTY_CONTACT_FORM)
-  const [status, setStatus] = useState<FormState>('idle')
-  const [errors, setErrors] = useState<ContactErrors>({})
+  const [form,      setForm]      = useState<ContactForm>(EMPTY_CONTACT_FORM)
+  const [status,    setStatus]    = useState<FormState>('idle')
+  const [errors,    setErrors]    = useState<ContactErrors>({})
+  const [token,     setToken]     = useState('')
+  const [sendError, setSendError] = useState<SendError | null>(null)
+  const turnstileRef = useRef<TurnstileHandle>(null)
+  const honeypotRef  = useRef<HTMLInputElement>(null)
   const { t } = useLang()
   const { ref: headerRef, inView: headerInView } = useInView()
   const { ref: leftRef,   inView: leftInView }   = useInView({ threshold: 0.1 })
   const { ref: rightRef,  inView: rightInView }  = useInView({ threshold: 0.1 })
+
+  const clearToken = useCallback(() => setToken(''), [])
 
   const handleChange = (e: FieldChange) => {
     const target = e.target
@@ -293,20 +342,35 @@ export default function Contact() {
     if (errors[affected]) setErrors(prev => ({ ...prev, [affected]: undefined }))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const next = validateContactForm(form)
     setErrors(next)
-    if (Object.keys(next).length > 0) return
-    const body = buildMailBody(form, {
-      character: t('キャラクター', 'Character'),
-      email:     t('メールアドレス', 'Email'),
-      reply:     t('返信希望', 'Reply wanted'),
-      yes:       t('はい', 'Yes'),
-      no:        t('いいえ', 'No'),
-    })
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(body)}`
-    setStatus('success')
+    if (Object.keys(next).length > 0 || !token) return
+
+    setStatus('sending')
+    setSendError(null)
+    const result = await sendContact(buildContactPayload(form, {
+      turnstileToken: token,
+      website: honeypotRef.current?.value ?? '',
+    }))
+    if (result === 'ok') {
+      setStatus('success')
+      return
+    }
+    // Turnstile tokens are single-use: get a fresh one before the next try.
+    setStatus('idle')
+    setSendError(result)
+    setToken('')
+    turnstileRef.current?.reset()
+  }
+
+  const startOver = () => {
+    setForm(EMPTY_CONTACT_FORM)
+    setErrors({})
+    setSendError(null)
+    setToken('')
+    setStatus('idle')
   }
 
   return (
@@ -351,7 +415,11 @@ export default function Contact() {
           <ContactCard
             icon={<MessageSquare size={18} />}
             label={t('ゲーム内', 'In-game')}
-            value="Tonberry · KANADE FC"
+            value="KANADE FC · Chocobo"
+            note={t(
+              'イベント会場でお会いしましょう。メッセージはフォームまたはXからお願いします。',
+              'Find us at our events. For messages, please use the form or X.',
+            )}
           />
 
           <div className="card mt-4">
@@ -369,11 +437,18 @@ export default function Contact() {
           className={`card reveal-right${rightInView ? ' is-visible' : ''}`}
         >
           {status === 'success' ? (
-            <SuccessMessage onReset={() => setStatus('idle')} />
+            <SuccessMessage hasEmail={form.email.trim() !== ''} onReset={startOver} />
           ) : (
             <MessageForm
               form={form}
               errors={errors}
+              sending={status === 'sending'}
+              canSend={token !== ''}
+              sendError={sendError}
+              honeypotRef={honeypotRef}
+              turnstile={TURNSTILE_SITE_KEY
+                ? <Turnstile ref={turnstileRef} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} onClear={clearToken} />
+                : null}
               onChange={handleChange}
               onSubmit={handleSubmit}
             />

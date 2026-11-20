@@ -10,6 +10,12 @@ export interface Env {
   CORS_ORIGIN: string
   /** Optional so local dev and tests work without the binding. */
   AUTH_LIMITER?: RateLimiter
+  /** Contact form mail. Locked to contact@ff14-kanade.jp in wrangler.toml. */
+  CONTACT_EMAIL: SendEmail
+  /** Turnstile secret for the Contact form (`npx wrangler secret put TURNSTILE_SECRET_KEY`). */
+  TURNSTILE_SECRET_KEY: string
+  /** Per-IP limit on contact form sends. Optional like AUTH_LIMITER. */
+  CONTACT_LIMITER?: RateLimiter
 }
 
 /** Raw row as stored in D1 — all JSON arrays are serialized strings */

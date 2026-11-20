@@ -6,7 +6,7 @@
 export interface ContactForm {
   /** In-game name, first and last, e.g. "Kanade Hoshino". */
   characterName: string
-  /** Home world, e.g. "Tonberry". */
+  /** Home world, e.g. "Chocobo". */
   world: string
   /** Optional, unless `wantsReply` is set. */
   email: string
@@ -58,21 +58,31 @@ export function validateContactForm(form: ContactForm): ContactErrors {
   return errors
 }
 
-export interface MailBodyLabels {
-  character: string
+/** The JSON body for POST /api/contact. Field names match the worker's validator. */
+export interface ContactPayload {
+  characterName: string
+  world: string
   email: string
-  reply: string
-  yes: string
-  no: string
+  wantsReply: boolean
+  subject: string
+  message: string
+  /** Hidden honeypot. Always empty for people. */
+  website: string
+  turnstileToken: string
 }
 
-/** The text placed in the email: who sent it, how to reply, then the message. */
-export function buildMailBody(form: ContactForm, labels: MailBodyLabels): string {
-  const email = form.email.trim()
-  const lines = [
-    `${labels.character}: ${normalizeCharacterName(form.characterName)} @ ${form.world.trim()}`,
-    ...(email ? [`${labels.email}: ${email}`] : []),
-    `${labels.reply}: ${form.wantsReply ? labels.yes : labels.no}`,
-  ]
-  return `${lines.join('\n')}\n\n${form.message.trim()}`
+export function buildContactPayload(
+  form: ContactForm,
+  extra: { turnstileToken: string; website: string },
+): ContactPayload {
+  return {
+    characterName: normalizeCharacterName(form.characterName),
+    world: form.world.trim(),
+    email: form.email.trim(),
+    wantsReply: form.wantsReply,
+    subject: form.subject,
+    message: form.message.trim(),
+    website: extra.website,
+    turnstileToken: extra.turnstileToken,
+  }
 }

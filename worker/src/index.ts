@@ -3,6 +3,7 @@ import { handlePostEvent }  from './handlers/postEvent'
 import { handleGetEvents }  from './handlers/getEvents'
 import { handleGetEvent }   from './handlers/getEvent'
 import { handlePatchEvent } from './handlers/patchEvent'
+import { handlePostContact } from './handlers/postContact'
 import { handlePatchByDiscord, handleDeleteByDiscord } from './handlers/botEventByDiscord'
 import { handlePostMedia, handleGetMedia, MEDIA_KEY_RE } from './media'
 import { handleOptions, jsonResponse, notFound } from './cors'
@@ -21,6 +22,12 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (path === '/api/auth-check') {
     if (method !== 'GET') return jsonResponse({ error: 'Method not allowed' }, env, 405)
     return (await requireApiKey(request, env)) ?? jsonResponse({ ok: true }, env)
+  }
+
+  // Public: anyone may send a message. Guarded by rate limit, honeypot and Turnstile.
+  if (path === '/api/contact') {
+    if (method !== 'POST') return jsonResponse({ error: 'Method not allowed' }, env, 405)
+    return handlePostContact(request, env)
   }
 
   if (path === '/api/media') {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validateContactForm, buildMailBody, EMPTY_CONTACT_FORM, type ContactForm } from '../contactForm'
+import { validateContactForm, buildContactPayload, EMPTY_CONTACT_FORM, type ContactForm } from '../contactForm'
 
 const valid: ContactForm = {
   ...EMPTY_CONTACT_FORM,
@@ -39,15 +39,18 @@ describe('validateContactForm', () => {
   })
 })
 
-describe('buildMailBody', () => {
-  const labels = { character: 'Character', email: 'Email', reply: 'Reply wanted', yes: 'Yes', no: 'No' }
-
-  it('lists character@world, email and reply preference above the message', () => {
-    const body = buildMailBody({ ...valid, email: 'a@b.jp', wantsReply: true }, labels)
-    expect(body).toBe('Character: Kanade Hoshino @ Tonberry\nEmail: a@b.jp\nReply wanted: Yes\n\nHello!')
-  })
-
-  it('leaves the email line out when none was given', () => {
-    expect(buildMailBody(valid, labels)).toBe('Character: Kanade Hoshino @ Tonberry\nReply wanted: No\n\nHello!')
+describe('buildContactPayload', () => {
+  it('trims fields, normalizes the name and adds the token and honeypot', () => {
+    const form = { ...valid, characterName: ' Kanade  Hoshino ', world: ' Tonberry ', email: ' a@b.jp ', message: ' Hello! ' }
+    expect(buildContactPayload(form, { turnstileToken: 'tok', website: '' })).toEqual({
+      characterName: 'Kanade Hoshino',
+      world: 'Tonberry',
+      email: 'a@b.jp',
+      wantsReply: false,
+      subject: 'Fan Message',
+      message: 'Hello!',
+      website: '',
+      turnstileToken: 'tok',
+    })
   })
 })
