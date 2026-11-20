@@ -77,6 +77,11 @@ export function isEventPast(event: { date: string; time: string; endTime?: strin
   return eventStartUtcMs(event) <= now
 }
 
+/** A copy of `events` ordered by start (JST), most recent first. Used for the Past list. */
+export function sortNewestFirst<T extends { date: string; time: string }>(events: readonly T[]): T[] {
+  return [...events].sort((a, b) => eventStartUtcMs(b) - eventStartUtcMs(a))
+}
+
 /** Returns upcoming (not past, not ongoing) events sorted by date ascending, optionally capped. */
 export function getUpcomingEvents(limit?: number) {
   const upcoming = events

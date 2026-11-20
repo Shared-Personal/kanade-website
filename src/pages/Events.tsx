@@ -4,7 +4,7 @@ import { Calendar, ExternalLink, Loader2 } from 'lucide-react'
 import { useSEO } from '../hooks/useSEO'
 import { SITE_URL } from '../data/config'
 import { eventsSeo } from '../seo/pages'
-import { events as staticEvents, isEventPast, isEventOngoing, type Event } from '../data/events'
+import { events as staticEvents, isEventPast, isEventOngoing, sortNewestFirst, type Event } from '../data/events'
 import { useRemoteEvents } from '../hooks/useRemoteEvents'
 import { useLang } from '../context/LanguageContext'
 import { useInView } from '../hooks/useInView'
@@ -145,7 +145,7 @@ export default function Events() {
   const { ongoing, upcoming, past } = useMemo(() => ({
     ongoing:  allEvents.filter(e => isEventOngoing(e)),
     upcoming: allEvents.filter(e => !isEventPast(e) && !isEventOngoing(e)),
-    past:     allEvents.filter(e => isEventPast(e)),
+    past:     sortNewestFirst(allEvents.filter(e => isEventPast(e))),
   }), [allEvents])
 
   const filtered = useMemo(() => (
