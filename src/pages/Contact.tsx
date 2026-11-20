@@ -6,17 +6,14 @@ import { useInView } from '../hooks/useInView'
 
 import { TWITTER_URL, CONTACT_EMAIL, SITE_URL } from '../data/config'
 import { contactSeo } from '../seo/pages'
+import {
+  CHARACTER_NAME_MAX, EMPTY_CONTACT_FORM, buildMailBody, validateContactForm,
+  type ContactError, type ContactErrors, type ContactField, type ContactForm,
+} from '../utils/contactForm'
 
 type FormState = 'idle' | 'success'
 
-interface FormData {
-  name: string
-  email: string
-  subject: string
-  message: string
-}
-
-const EMPTY_FORM: FormData = { name: '', email: '', subject: '', message: '' }
+type FieldChange = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
 
 function ContactCard({
   icon,
@@ -77,7 +74,7 @@ function SuccessMessage({ onReset }: { onReset: () => void }) {
   )
 }
 
-function fieldClass(errors: Partial<FormData>, field: keyof FormData): string {
+function fieldClass(errors: ContactErrors, field: ContactField): string {
   return `w-full glass rounded-xl px-4 py-3 text-sm text-kanade-cream placeholder-kanade-sand/30
      border transition-all duration-200 outline-none
      focus:border-kanade-lavender/60 focus:shadow-lg focus:shadow-kanade-lavender/10
@@ -86,15 +83,56 @@ function fieldClass(errors: Partial<FormData>, field: keyof FormData): string {
        : 'border-white/10 hover:border-white/20'}`
 }
 
-function ContactForm({
+const LABEL_CLASS = 'block text-xs tracking-widest uppercase text-kanade-sand/70 mb-1.5'
+
+/** Localized text for a field's validation error code. */
+function useErrorText() {
+  const { t } = useLang()
+  return (field: ContactField, error: ContactError): string => {
+    switch (field) {
+      case 'characterName':
+        return error === 'invalid'
+          ? t('姓と名をスペースで区切って入力してください（例: Kanade Hoshino）', 'Enter first and last name with a space between (e.g. Kanade Hoshino)')
+          : t('キャラクター名は必須です', 'Character name is required')
+      case 'world':   return t('ワールド名は必須です', 'World is required')
+      case 'subject': return t('件名は必須です', 'Subject is required')
+      case 'message': return t('メッセージは必須です', 'Message is required')
+      case 'email':
+        return error === 'invalid'
+          ? t('有効なメールアドレスを入力してください', 'Enter a valid email')
+          : t('返信をご希望の場合はメールアドレスが必要です', 'An email address is needed so we can reply')
+    }
+  }
+}
+
+function FieldError({ field, errors }: { field: ContactField; errors: ContactErrors }) {
+  const errorText = useErrorText()
+  const error = errors[field]
+  if (!error) return null
+  return (
+    <p id={`${field}-error`} role="alert" className="text-kanade-rose/80 text-xs mt-1">
+      {errorText(field, error)}
+    </p>
+  )
+}
+
+/** aria props that tie an input to its error message. */
+function errorAria(errors: ContactErrors, field: ContactField) {
+  return {
+    'aria-invalid': !!errors[field],
+    'aria-describedby': errors[field] ? `${field}-error` : undefined,
+  }
+}
+
+function MessageForm({
   form,
   errors,
   onChange,
   onSubmit,
 }: {
-  form: FormData
-  errors: Partial<FormData>
-  onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void
+  form: ContactForm
+  errors: ContactErrors
+  onChange: (e: FieldChange) => void
   onSubmit: (e: React.FormEvent) => void
 }) {
   const { t } = useLang()
@@ -105,29 +143,67 @@ function ContactForm({
         {t('メッセージを送る', 'Send a Message')}
       </h2>
 
-      <div>
-        <label htmlFor="contact-name" className="block text-xs tracking-widest uppercase text-kanade-sand/70 mb-1.5">
-          {t('お名前', 'Name')}
-        </label>
-        <input
-          id="contact-name"
-          type="text"
-          name="name"
-          value={form.name}
-          onChange={onChange}
-          placeholder={t('お名前', 'Your name')}
-          className={fieldClass(errors, 'name')}
-          autoComplete="name"
-          maxLength={100}
-          aria-invalid={!!errors.name}
-          aria-describedby={errors.name ? 'name-error' : undefined}
-        />
-        {errors.name && <p id="name-error" role="alert" className="text-kanade-rose/80 text-xs mt-1">{errors.name}</p>}
+      <div className="grid gap-5 sm:grid-cols-[1.6fr_1fr]">
+        <div>
+          <label htmlFor="contact-characterName" className={LABEL_CLASS}>
+            {t('キャラクター名', 'Character Name')}
+          </label>
+          <input
+            id="contact-characterName"
+            type="text"
+            name="characterName"
+            value={form.characterName}
+            onChange={onChange}
+            placeholder="Kanade Hoshino"
+            className={fieldClass(errors, 'characterName')}
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={CHARACTER_NAME_MAX + 4}
+            {...errorAria(errors, 'characterName')}
+          />
+          <FieldError field="characterName" errors={errors} />
+        </div>
+
+        <div>
+          <label htmlFor="contact-world" className={LABEL_CLASS}>
+            {t('ワールド', 'World')}
+          </label>
+          <input
+            id="contact-world"
+            type="text"
+            name="world"
+            value={form.world}
+            onChange={onChange}
+            placeholder="Tonberry"
+            className={fieldClass(errors, 'world')}
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={20}
+            {...errorAria(errors, 'world')}
+          />
+          <FieldError field="world" errors={errors} />
+        </div>
       </div>
 
+      <label className="flex items-center gap-2.5 text-sm text-kanade-sand/80 cursor-pointer select-none">
+        <input
+          type="checkbox"
+          name="wantsReply"
+          checked={form.wantsReply}
+          onChange={onChange}
+          className="w-4 h-4 accent-kanade-lavender"
+        />
+        {t('返信を希望する', "I'd like a reply")}
+      </label>
+
       <div>
-        <label htmlFor="contact-email" className="block text-xs tracking-widest uppercase text-kanade-sand/70 mb-1.5">
+        <label htmlFor="contact-email" className={LABEL_CLASS}>
           {t('メールアドレス', 'Email')}
+          <span className="normal-case tracking-normal text-kanade-sand/40 ml-2">
+            {form.wantsReply
+              ? t('（返信に必須）', '(required for a reply)')
+              : t('（任意）', '(optional)')}
+          </span>
         </label>
         <input
           id="contact-email"
@@ -139,14 +215,14 @@ function ContactForm({
           className={fieldClass(errors, 'email')}
           autoComplete="email"
           maxLength={254}
-          aria-invalid={!!errors.email}
-          aria-describedby={errors.email ? 'email-error' : undefined}
+          required={form.wantsReply}
+          {...errorAria(errors, 'email')}
         />
-        {errors.email && <p id="email-error" role="alert" className="text-kanade-rose/80 text-xs mt-1">{errors.email}</p>}
+        <FieldError field="email" errors={errors} />
       </div>
 
       <div>
-        <label htmlFor="contact-subject" className="block text-xs tracking-widest uppercase text-kanade-sand/70 mb-1.5">
+        <label htmlFor="contact-subject" className={LABEL_CLASS}>
           {t('件名', 'Subject')}
         </label>
         <select
@@ -155,8 +231,7 @@ function ContactForm({
           value={form.subject}
           onChange={onChange}
           className={`${fieldClass(errors, 'subject')} appearance-none [&>option]:bg-kanade-deep [&>option]:text-kanade-cream`}
-          aria-invalid={!!errors.subject}
-          aria-describedby={errors.subject ? 'subject-error' : undefined}
+          {...errorAria(errors, 'subject')}
         >
           <option value="" disabled>{t('トピックを選択…', 'Select a topic…')}</option>
           <option value="Event Inquiry">{t('イベントのお問い合わせ', 'Event Inquiry')}</option>
@@ -165,11 +240,11 @@ function ContactForm({
           <option value="General Question">{t('一般的なご質問',       'General Question')}</option>
           <option value="Other">{t('その他',                         'Other')}</option>
         </select>
-        {errors.subject && <p id="subject-error" role="alert" className="text-kanade-rose/80 text-xs mt-1">{errors.subject}</p>}
+        <FieldError field="subject" errors={errors} />
       </div>
 
       <div>
-        <label htmlFor="contact-message" className="block text-xs tracking-widest uppercase text-kanade-sand/70 mb-1.5">
+        <label htmlFor="contact-message" className={LABEL_CLASS}>
           {t('メッセージ', 'Message')}
         </label>
         <textarea
@@ -181,10 +256,9 @@ function ContactForm({
           rows={5}
           className={`${fieldClass(errors, 'message')} resize-none`}
           maxLength={2000}
-          aria-invalid={!!errors.message}
-          aria-describedby={errors.message ? 'message-error' : undefined}
+          {...errorAria(errors, 'message')}
         />
-        {errors.message && <p id="message-error" role="alert" className="text-kanade-rose/80 text-xs mt-1">{errors.message}</p>}
+        <FieldError field="message" errors={errors} />
       </div>
 
       <button
@@ -202,37 +276,35 @@ const CONTACT_SEO = contactSeo(SITE_URL)
 
 export default function Contact() {
   useSEO(CONTACT_SEO)
-  const [form,   setForm]   = useState<FormData>(EMPTY_FORM)
+  const [form,   setForm]   = useState<ContactForm>(EMPTY_CONTACT_FORM)
   const [status, setStatus] = useState<FormState>('idle')
-  const [errors, setErrors] = useState<Partial<FormData>>({})
+  const [errors, setErrors] = useState<ContactErrors>({})
   const { t } = useLang()
   const { ref: headerRef, inView: headerInView } = useInView()
   const { ref: leftRef,   inView: leftInView }   = useInView({ threshold: 0.1 })
   const { ref: rightRef,  inView: rightInView }  = useInView({ threshold: 0.1 })
 
-  const validate = (): boolean => {
-    const next: Partial<FormData> = {}
-    if (!form.name.trim())                       next.name    = t('お名前は必須です',         'Name is required')
-    if (!form.email.trim())                      next.email   = t('メールアドレスは必須です',  'Email is required')
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))  next.email   = t('有効なメールアドレスを入力してください', 'Enter a valid email')
-    if (!form.subject.trim())                    next.subject = t('件名は必須です',           'Subject is required')
-    if (!form.message.trim())                    next.message = t('メッセージは必須です',      'Message is required')
-    setErrors(next)
-    return Object.keys(next).length === 0
-  }
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target
-    setForm(prev => ({ ...prev, [name]: value }))
-    if (errors[name as keyof FormData]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }))
-    }
+  const handleChange = (e: FieldChange) => {
+    const target = e.target
+    const value = target instanceof HTMLInputElement && target.type === 'checkbox' ? target.checked : target.value
+    setForm(prev => ({ ...prev, [target.name]: value }))
+    // Ticking or unticking "I'd like a reply" changes whether email is required.
+    const affected = (target.name === 'wantsReply' ? 'email' : target.name) as ContactField
+    if (errors[affected]) setErrors(prev => ({ ...prev, [affected]: undefined }))
   }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!validate()) return
-    const body = `${t('お名前', 'Name')}: ${form.name}\n${t('メールアドレス', 'Email')}: ${form.email}\n\n${form.message}`
+    const next = validateContactForm(form)
+    setErrors(next)
+    if (Object.keys(next).length > 0) return
+    const body = buildMailBody(form, {
+      character: t('キャラクター', 'Character'),
+      email:     t('メールアドレス', 'Email'),
+      reply:     t('返信希望', 'Reply wanted'),
+      yes:       t('はい', 'Yes'),
+      no:        t('いいえ', 'No'),
+    })
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(body)}`
     setStatus('success')
   }
@@ -299,7 +371,7 @@ export default function Contact() {
           {status === 'success' ? (
             <SuccessMessage onReset={() => setStatus('idle')} />
           ) : (
-            <ContactForm
+            <MessageForm
               form={form}
               errors={errors}
               onChange={handleChange}
