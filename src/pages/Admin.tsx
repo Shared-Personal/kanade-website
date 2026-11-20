@@ -8,22 +8,25 @@ import { adminSeo } from '../seo/pages'
 
 const ADMIN_SEO = adminSeo(SITE_URL)
 
+// Labels say what to type. Every field is optional; leaving one empty clears it.
+// Links must be https:// URLs. Images may also be a site path such as
+// media/events/<folder>/poster.webp; the worker rejects anything else.
 const TEXT_FIELDS: [keyof EditForm, string][] = [
-  ['venue',           'Venue'],
-  ['world',           'World'],
+  ['venue',           'Venue (e.g. Goblet 1-1)'],
+  ['world',           'World (e.g. Mana — Titan)'],
   ['tags',            'Tags (comma-separated, e.g. Concert, Summer)'],
-  ['bannerImage',     'Banner Image URL'],
-  ['bannerPosition',  'Banner Position (e.g. 50% 40%)'],
-  ['posterImage',     'Poster Image URL'],
-  ['twitterLink',     'Twitter/X Link'],
-  ['streamLink',      'Stream Link (YouTube)'],
-  ['ticketLink',      'Ticket Link'],
-  ['memberIds',       'Member IDs (comma-separated numbers)'],
+  ['bannerImage',     'Banner Image (https:// URL or media/events/... path)'],
+  ['bannerPosition',  'Banner Position (CSS object-position, e.g. 50% 40% or center top)'],
+  ['posterImage',     'Poster Image (https:// URL or media/events/... path)'],
+  ['twitterLink',     'Twitter/X Link (https://x.com/...)'],
+  ['streamLink',      'Stream Link (https:// URL, e.g. YouTube or Twitch)'],
+  ['ticketLink',      'Ticket Link (https:// URL)'],
+  ['memberIds',       'Member IDs (comma-separated numbers from src/data/members.ts, e.g. 1, 4)'],
 ]
 
 const TEXTAREA_FIELDS: [keyof EditForm, string][] = [
-  ['description',     'Short Description (shown on event card)'],
-  ['fullDescription', 'Full Description (shown on event detail page)'],
+  ['description',     'Short Description (shown on the event card)'],
+  ['fullDescription', 'Full Description (shown on the event page; #hashtags become links)'],
 ]
 
 export default function Admin() {
@@ -110,7 +113,10 @@ export default function Admin() {
     return (
       <div className="max-w-sm mx-auto pt-40 px-6">
         <h1 className="font-serif text-2xl font-light mb-2 text-kanade-sand/90">Admin</h1>
-        <p className="text-kanade-sand/50 text-sm mb-8">Enter your API key to manage bot-created events.</p>
+        <p className="text-kanade-sand/50 text-sm mb-8">
+          Enter the API key to manage bot-created events. It is the worker's
+          BOT_API_KEY secret, the same key the Discord bot uses.
+        </p>
         <form
           onSubmit={e => { e.preventDefault(); loadEvents(apiKey) }}
           className="flex flex-col gap-4"

@@ -22,11 +22,13 @@ export async function handlePostEvent(request: Request, env: Env): Promise<Respo
   if (invalid) return jsonResponse({ error: invalid }, env, 400)
   const body = raw as BotEventPayload
 
-  const { date, time } = parseIsoToJst(body.event_start)
-  const { time: endTime } = parseIsoToJst(body.event_end)
-  if (date.includes('NaN') || time.includes('NaN') || endTime.includes('NaN')) {
+  const start = parseIsoToJst(body.event_start)
+  const end = parseIsoToJst(body.event_end)
+  if (!start || !end) {
     return jsonResponse({ error: 'event_start and event_end must be valid ISO 8601 datetimes' }, env, 400)
   }
+  const { date, time } = start
+  const endTime = end.time
   const slug = slugify(body.title, date)
   const { venue, world } = splitLocation(body.location)
 

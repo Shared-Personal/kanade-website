@@ -66,6 +66,11 @@ export async function handlePostMedia(request: Request, env: Env): Promise<Respo
     return jsonResponse({ error: 'Content-Type must be image/jpeg, image/png or image/webp' }, env, 415)
   }
 
+  // Size is checked twice on purpose. The Content-Length check rejects an
+  // honest oversized upload before reading it. A chunked upload has no
+  // Content-Length, so its body is read in full and measured afterwards; that
+  // read is bounded by the Workers request-size limit, and only callers with
+  // BOT_API_KEY get this far.
   const declared = Number(request.headers.get('Content-Length') ?? '0')
   if (declared > MAX_MEDIA_BYTES) {
     return jsonResponse({ error: 'Image too large (max 10 MB)' }, env, 413)

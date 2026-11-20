@@ -40,5 +40,11 @@ export async function requireApiKey(request: Request, env: Env): Promise<Respons
   return null
 }
 
-/** Admin PATCH uses the same key as the bot for now. Future: Discord OAuth token. */
-export { requireApiKey as requireAdminPassword }
+/**
+ * Gate for the Admin UI's PATCH route. There is no separate admin password:
+ * the admin signs in on /admin with the same BOT_API_KEY secret the Discord bot
+ * uses (set with `npx wrangler secret put BOT_API_KEY`). Kept as its own name so
+ * admin auth can move to something else later (e.g. Discord OAuth) without
+ * touching the bot routes.
+ */
+export { requireApiKey as requireAdminKey }

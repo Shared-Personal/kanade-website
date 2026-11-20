@@ -1,15 +1,23 @@
 import { vi } from 'vitest'
 import type { Env } from '../types'
+import { MEDIA_REFERENCE_SQL } from '../mediaLifecycle'
 
 export interface FakeDbCall { sql: string; args: unknown[] }
 
+export interface FakeDbOptions {
+  /** URLs some event still uses. Answers the media reference check; everything else is unused. */
+  referencedUrls?: string[]
+}
+
 /**
  * Minimal D1 stand-in. `rows` is returned, in order, by successive `.first()`
- * calls; every prepared statement is recorded in `calls`.
+ * calls; every prepared statement is recorded in `calls`. The media reference
+ * check is answered from `referencedUrls` instead, so it never consumes `rows`.
  */
-export function fakeDb(rows: Array<Record<string, unknown> | null> = []) {
+export function fakeDb(rows: Array<Record<string, unknown> | null> = [], options: FakeDbOptions = {}) {
   const calls: FakeDbCall[] = []
   const queue = [...rows]
+  const referenced = new Set(options.referencedUrls ?? [])
   const db = {
     calls,
     prepare(sql: string) {
@@ -21,6 +29,9 @@ export function fakeDb(rows: Array<Record<string, unknown> | null> = []) {
         },
         async first() {
           calls.push({ sql, args: statement.args })
+          if (sql === MEDIA_REFERENCE_SQL) {
+            return referenced.has(String(statement.args[0])) ? { used: 1 } : null
+          }
           return queue.length ? queue.shift() ?? null : null
         },
         async run() {
@@ -38,10 +49,19 @@ export function fakeDb(rows: Array<Record<string, unknown> | null> = []) {
   return db
 }
 
-export function fakeR2() {
+/**
+ * R2 stand-in. The bucket is empty by default (`get` returns null). With
+ * `everyKeyExists`, `get` returns a small JPEG for any key so archiving has
+ * something to copy.
+ */
+export function fakeR2({ everyKeyExists = false } = {}) {
+  const storedImage = {
+    arrayBuffer: async () => new Uint8Array([0xff, 0xd8, 0xff]).buffer,
+    httpMetadata: { contentType: 'image/jpeg' },
+  }
   return {
     put: vi.fn(async () => ({})),
-    get: vi.fn(async () => null as unknown),
+    get: vi.fn(async () => (everyKeyExists ? storedImage : null) as unknown),
     delete: vi.fn(async () => undefined),
   }
 }
@@ -56,7 +76,20 @@ export function fakeEnv(db = fakeDb(), media = fakeR2()) {
   return { env, db, media }
 }
 
+/** fakeEnv whose R2 bucket holds an image under every key. Use for image clean-up tests. */
+export function fakeMediaEnv(db = fakeDb()) {
+  return fakeEnv(db, fakeR2({ everyKeyExists: true }))
+}
+
 export const API_ORIGIN = 'https://api.example.com'
+
+/** A /media/ URL on this worker for the given UUID-ish id. */
+export const ownMediaUrl = (id: string, ext = 'jpg') =>
+  `${API_ORIGIN}/media/events/${id}-e89b-12d3-a456-426614174000.${ext}`
+
+/** The R2 key that `ownMediaUrl(id, ext)` points at. */
+export const ownMediaKey = (id: string, ext = 'jpg') =>
+  `events/${id}-e89b-12d3-a456-426614174000.${ext}`
 
 export function authedRequest(path: string, init: RequestInit = {}): Request {
   const headers = new Headers(init.headers)

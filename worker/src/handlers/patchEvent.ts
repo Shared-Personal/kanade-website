@@ -1,8 +1,9 @@
 import type { Env, D1Event, EnrichPayload } from '../types'
-import { requireAdminPassword } from '../auth'
+import { requireAdminKey } from '../auth'
 import { mapD1EventToResponse } from '../mapEvent'
 import { jsonResponse } from '../cors'
 import { findInvalidUrlField } from '../validateUrl'
+import { imageUrlsOf, releaseMedia } from '../mediaLifecycle'
 import {
   LIMITS, checkBannerPosition, checkIdArray, checkScreenshots, checkString,
   checkStringArray, firstError, isPlainObject,
@@ -29,7 +30,7 @@ export function validateEnrich(body: unknown): string | null {
 }
 
 export async function handlePatchEvent(slug: string, request: Request, env: Env): Promise<Response> {
-  const authError = await requireAdminPassword(request, env)
+  const authError = await requireAdminKey(request, env)
   if (authError) return authError
 
   let raw: unknown
@@ -85,6 +86,16 @@ export async function handlePatchEvent(slug: string, request: Request, env: Env)
     return jsonResponse({ error: 'No fields to update' }, env, 400)
   }
 
+  // Read the images being replaced before the UPDATE overwrites them.
+  const touchesImages = body.posterImage !== undefined
+    || body.bannerImage !== undefined
+    || body.screenshots !== undefined
+  const before = touchesImages
+    ? await env.DB.prepare('SELECT poster_image, banner_image, screenshots FROM events WHERE slug = ?')
+        .bind(slug)
+        .first<Pick<D1Event, 'poster_image' | 'banner_image' | 'screenshots'>>()
+    : null
+
   values.push(slug)
   await env.DB.prepare(`UPDATE events SET ${setClauses.join(', ')} WHERE slug = ?`)
     .bind(...values)
@@ -95,6 +106,8 @@ export async function handlePatchEvent(slug: string, request: Request, env: Env)
     .first<D1Event>()
 
   if (!row) return jsonResponse({ error: 'Event not found' }, env, 404)
+
+  if (before) await releaseMedia(imageUrlsOf(before), new URL(request.url).origin, env)
 
   return jsonResponse(mapD1EventToResponse(row), env)
 }

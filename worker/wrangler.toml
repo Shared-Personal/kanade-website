@@ -9,7 +9,10 @@ database_name = "kanade-db"
 database_id = "63193955-12fb-430d-a4f3-c90f2b4a3cf4"
 
 [vars]
-CORS_ORIGIN = "https://kanade-website.pages.dev"
+# The only browser origin allowed to call this worker directly. The live site
+# reaches the API through its own /api proxy (functions/api/[[path]].ts), which is
+# same-origin and needs no CORS; this only matters for direct cross-origin calls.
+CORS_ORIGIN = "https://ff14-kanade.jp"
 
 [[r2_buckets]]
 binding = "MEDIA"

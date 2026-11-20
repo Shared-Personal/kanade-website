@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import {
   ExternalLink, ArrowLeft, Users,
-  XIcon, Youtube,
+  XIcon, MonitorPlay,
 } from 'lucide-react'
 import { getEventBySlug, isEventPast, isEventOngoing } from '../../data/events'
 import { useSEO } from '../../hooks/useSEO'
@@ -248,7 +248,7 @@ export default function EventDetail() {
                       rel="noopener noreferrer"
                       className="btn-primary inline-flex items-center gap-2 text-xs py-2 px-5"
                     >
-                      <Youtube size={13} />
+                      <MonitorPlay size={13} />
                       {t('配信を見る', 'Watch Stream')}
                     </a>
                   )}

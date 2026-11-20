@@ -1,43 +1,41 @@
+const JST_OFFSET_MS = 9 * 3_600_000
+const TRAILING_OFFSET = /([+-])(\d{2}):(\d{2})$/
+
+export interface JstDateTime {
+  /** "2026-07-04" */
+  date: string
+  /** "12:00 JST" */
+  time: string
+}
+
 /**
- * Converts an ISO 8601 datetime string to the local JST date and time strings.
+ * Converts an ISO 8601 datetime string to the JST date and time the site shows.
+ * Returns null when the input is not a valid datetime.
  *
- * Input:  "2026-07-04T12:00:00+09:00"  (already JST)
- * Output: { date: "2026-07-04", time: "12:00 JST" }
+ *   "2026-07-04T12:00:00+09:00" → { date: "2026-07-04", time: "12:00 JST" }
+ *   "2026-07-04T03:00:00Z"      → { date: "2026-07-04", time: "12:00 JST" }
  *
- * Input:  "2026-07-04T03:00:00Z"  (UTC midnight = 12:00 JST)
- * Output: { date: "2026-07-04", time: "12:00 JST" }
- *
- * Strategy: parse the UTC milliseconds from the offset-aware string,
- * then add 9 hours to get JST wall time.
+ * Input without an offset is treated as UTC.
  */
-export function parseIsoToJst(iso: string): { date: string; time: string } {
-  const offsetMatch = iso.match(/([+-])(\d{2}):(\d{2})$/)
-  let utcMs: number
+export function parseIsoToJst(iso: string): JstDateTime | null {
+  const utcMs = toUtcMs(iso)
+  if (Number.isNaN(utcMs)) return null
 
-  if (offsetMatch) {
-    const sign = offsetMatch[1] === '+' ? 1 : -1
-    const offsetHours = parseInt(offsetMatch[2], 10)
-    const offsetMinutes = parseInt(offsetMatch[3], 10)
-    const offsetMs = sign * (offsetHours * 60 + offsetMinutes) * 60_000
-    const withoutOffset = iso.slice(0, iso.length - offsetMatch[0].length)
-    utcMs = new Date(withoutOffset + 'Z').getTime() - offsetMs
-  } else {
-    // No offset → treat as UTC
-    utcMs = new Date(iso).getTime()
-  }
-
-  // Shift to JST (UTC+9)
-  const jstMs = utcMs + 9 * 3_600_000
-  const d = new Date(jstMs)
-
-  const year  = d.getUTCFullYear()
-  const month = String(d.getUTCMonth() + 1).padStart(2, '0')
-  const day   = String(d.getUTCDate()).padStart(2, '0')
-  const hours = String(d.getUTCHours()).padStart(2, '0')
-  const mins  = String(d.getUTCMinutes()).padStart(2, '0')
-
+  // Shifting by +9h and reading the UTC fields gives JST wall-clock time.
+  const d = new Date(utcMs + JST_OFFSET_MS)
+  const pad = (n: number) => String(n).padStart(2, '0')
   return {
-    date: `${year}-${month}-${day}`,
-    time: `${hours}:${mins} JST`,
+    date: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`,
+    time: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} JST`,
   }
+}
+
+function toUtcMs(iso: string): number {
+  const offset = iso.match(TRAILING_OFFSET)
+  if (!offset) return new Date(iso).getTime()
+
+  const sign = offset[1] === '+' ? 1 : -1
+  const offsetMs = sign * (Number(offset[2]) * 60 + Number(offset[3])) * 60_000
+  const local = iso.slice(0, -offset[0].length)
+  return new Date(`${local}Z`).getTime() - offsetMs
 }

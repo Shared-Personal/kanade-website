@@ -2,6 +2,7 @@
 /.github
 node_modules
 dist
+*.tsbuildinfo
 /docs
 worker/node_modules/
 .wrangler/

@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { buildBotPatch, handlePatchByDiscord, handleDeleteByDiscord } from '../handlers/botEventByDiscord'
-import { fakeDb, fakeEnv, authedRequest, API_ORIGIN } from './fakes'
+import { fakeDb, fakeMediaEnv, authedRequest, ownMediaKey, ownMediaUrl } from './fakes'
 
 const REF = '1234567890123456789'
-const OWN_POSTER = `${API_ORIGIN}/media/events/123e4567-e89b-12d3-a456-426614174000.jpg`
+const OWN_POSTER = ownMediaUrl('123e4567')
+const OWN_KEY = ownMediaKey('123e4567')
 
 describe('buildBotPatch', () => {
   it('maps bot fields onto columns', () => {
@@ -34,7 +35,7 @@ describe('buildBotPatch', () => {
 describe('handlePatchByDiscord', () => {
   it('updates by discord_event_ref and returns the row', async () => {
     const db = fakeDb([{ id: 7, slug: 's', source: 'bot', title: 'New title', date: '2026-12-05', time: '21:00 JST', end_time: null, venue: '', world: '', description: '', full_description: null, ticket_link: null, twitter_link: null, stream_link: null, banner_image: null, banner_position: null, poster_image: null, member_ids: null, tags: null, screenshots: null, discord_event_id: null, discord_event_ref: REF, created_at: '', updated_at: '' }])
-    const { env } = fakeEnv(db)
+    const { env } = fakeMediaEnv(db)
     const req = authedRequest(`/api/events/by-discord/${REF}`, { method: 'PATCH', body: JSON.stringify({ title: 'New title' }) })
     const res = await handlePatchByDiscord(REF, req, env)
     expect(res.status).toBe(200)
@@ -44,14 +45,13 @@ describe('handlePatchByDiscord', () => {
   })
 
   it('returns 404 when no event has that ref', async () => {
-    const { env } = fakeEnv(fakeDb([null]))
+    const { env } = fakeMediaEnv(fakeDb([null]))
     const req = authedRequest(`/api/events/by-discord/${REF}`, { method: 'PATCH', body: JSON.stringify({ title: 'x' }) })
     expect((await handlePatchByDiscord(REF, req, env)).status).toBe(404)
   })
 
   describe('when the poster is replaced', () => {
-    const NEW_POSTER = `${API_ORIGIN}/media/events/aaaaaaaa-e89b-12d3-a456-426614174000.png`
-    const OWN_KEY = 'events/123e4567-e89b-12d3-a456-426614174000.jpg'
+    const NEW_POSTER = ownMediaUrl('aaaaaaaa', 'png')
     const updatedRow = (extra: Record<string, unknown> = {}) => ({
       id: 7, slug: 's', source: 'bot', title: 't', date: '2026-12-05', time: '21:00 JST', end_time: null,
       venue: '', world: '', description: '', full_description: null, ticket_link: null, twitter_link: null,
@@ -63,59 +63,71 @@ describe('handlePatchByDiscord', () => {
       method: 'PATCH', body: JSON.stringify({ poster_image: poster }),
     })
 
-    it('deletes our old poster from R2', async () => {
-      const { env, media } = fakeEnv(fakeDb([{ poster_image: OWN_POSTER }, updatedRow()]))
+    it('archives our old poster once nothing uses it', async () => {
+      const { env, media } = fakeMediaEnv(fakeDb([{ poster_image: OWN_POSTER }, updatedRow()]))
       expect((await handlePatchByDiscord(REF, patch(NEW_POSTER), env)).status).toBe(200)
+      expect(media.put).toHaveBeenCalledWith(`archive/${OWN_KEY}`, expect.anything(), expect.anything())
       expect(media.delete).toHaveBeenCalledWith(OWN_KEY)
     })
 
-    it('keeps the old poster when it is unchanged or reused as the banner or a screenshot', async () => {
-      const cases = [
-        updatedRow({ poster_image: OWN_POSTER }),
-        updatedRow({ banner_image: OWN_POSTER }),
-        updatedRow({ screenshots: JSON.stringify([{ src: OWN_POSTER }]) }),
-      ]
-      for (const row of cases) {
-        const { env, media } = fakeEnv(fakeDb([{ poster_image: OWN_POSTER }, row]))
-        await handlePatchByDiscord(REF, patch(String(row.poster_image)), env)
-        expect(media.delete).not.toHaveBeenCalled()
-      }
+    it('keeps the old poster while this or any other event still uses it', async () => {
+      const db = fakeDb([{ poster_image: OWN_POSTER }, updatedRow()], { referencedUrls: [OWN_POSTER] })
+      const { env, media } = fakeMediaEnv(db)
+      await handlePatchByDiscord(REF, patch(NEW_POSTER), env)
+      expect(media.delete).not.toHaveBeenCalled()
     })
 
-    it('never deletes foreign poster URLs', async () => {
-      const { env, media } = fakeEnv(fakeDb([{ poster_image: 'https://cdn.example.com/p.jpg' }, updatedRow()]))
+    it('never touches foreign poster URLs', async () => {
+      const { env, media } = fakeMediaEnv(fakeDb([{ poster_image: 'https://cdn.example.com/p.jpg' }, updatedRow()]))
       await handlePatchByDiscord(REF, patch(NEW_POSTER), env)
+      expect(media.get).not.toHaveBeenCalled()
       expect(media.delete).not.toHaveBeenCalled()
     })
   })
 
   it('requires the API key', async () => {
-    const { env } = fakeEnv()
-    const req = new Request(`${API_ORIGIN}/api/events/by-discord/${REF}`, { method: 'PATCH', body: '{}' })
+    const { env } = fakeMediaEnv()
+    const req = new Request(`https://api.example.com/api/events/by-discord/${REF}`, { method: 'PATCH', body: '{}' })
     expect((await handlePatchByDiscord(REF, req, env)).status).toBe(401)
   })
 })
 
 describe('handleDeleteByDiscord', () => {
   it('returns 404 when no event has that ref', async () => {
-    const { env, media } = fakeEnv(fakeDb([null]))
+    const { env, media } = fakeMediaEnv(fakeDb([null]))
     const res = await handleDeleteByDiscord(REF, authedRequest(`/api/events/by-discord/${REF}`, { method: 'DELETE' }), env)
     expect(res.status).toBe(404)
     expect(media.delete).not.toHaveBeenCalled()
   })
 
-  it('deletes the row and our own poster from R2', async () => {
-    const db = fakeDb([{ id: 7, poster_image: OWN_POSTER }])
-    const { env, media } = fakeEnv(db)
+  it('deletes the row and archives every image of ours it used', async () => {
+    const BANNER = ownMediaUrl('bbbbbbbb')
+    const SHOT = ownMediaUrl('cccccccc', 'webp')
+    const db = fakeDb([{
+      id: 7, poster_image: OWN_POSTER, banner_image: BANNER,
+      screenshots: JSON.stringify([{ src: SHOT }]),
+    }])
+    const { env, media } = fakeMediaEnv(db)
     const res = await handleDeleteByDiscord(REF, authedRequest(`/api/events/by-discord/${REF}`, { method: 'DELETE' }), env)
     expect(res.status).toBe(200)
     expect(db.calls.some(c => c.sql.startsWith('DELETE FROM events') && c.args[0] === 7)).toBe(true)
-    expect(media.delete).toHaveBeenCalledWith('events/123e4567-e89b-12d3-a456-426614174000.jpg')
+    expect(media.delete.mock.calls.map(c => (c as unknown[])[0])).toEqual([
+      OWN_KEY, ownMediaKey('bbbbbbbb'), ownMediaKey('cccccccc', 'webp'),
+    ])
+  })
+
+  it('keeps an image another event is still using', async () => {
+    const db = fakeDb([{ id: 7, poster_image: OWN_POSTER, banner_image: null, screenshots: null }], {
+      referencedUrls: [OWN_POSTER],
+    })
+    const { env, media } = fakeMediaEnv(db)
+    await handleDeleteByDiscord(REF, authedRequest(`/api/events/by-discord/${REF}`, { method: 'DELETE' }), env)
+    expect(media.delete).not.toHaveBeenCalled()
   })
 
   it('leaves foreign poster URLs alone', async () => {
-    const db = fakeDb([{ id: 7, poster_image: 'https://pbs.twimg.com/media/abc.jpg' }])
-    const { env, media } = fakeEnv(db)
+    const db = fakeDb([{ id: 7, poster_image: 'https://pbs.twimg.com/media/abc.jpg', banner_image: null, screenshots: null }])
+    const { env, media } = fakeMediaEnv(db)
     await handleDeleteByDiscord(REF, authedRequest(`/api/events/by-discord/${REF}`, { method: 'DELETE' }), env)
     expect(media.delete).not.toHaveBeenCalled()
   })

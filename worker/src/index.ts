@@ -36,7 +36,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   }
 
   if (path === '/api/events') {
-    if (method === 'GET')  return handleGetEvents(request, env)
+    if (method === 'GET')  return handleGetEvents(env)
     if (method === 'POST') return handlePostEvent(request, env)
     return jsonResponse({ error: 'Method not allowed' }, env, 405)
   }
