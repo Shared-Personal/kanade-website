@@ -1,12 +1,15 @@
 import type { ContactMessage, ContactNotifier } from './types'
 
 /**
- * Sends contact form messages by email through the CONTACT_EMAIL send_email
- * binding. The sender domain contact.ff14-kanade.jp is set up in Cloudflare
- * Email Routing; the recipient must be a verified destination address and is
- * also pinned by `destination_address` in wrangler.toml.
+ * Emails contact form messages through Resend (https://resend.com).
+ * The sending domain contact.ff14-kanade.jp is verified in Resend; its DNS
+ * records live under contact., so they never touch Proton's records on the
+ * root domain. RESEND_API_KEY should be a "Sending access" key limited to
+ * that domain. The recipient is fixed here, so the worker cannot be used to
+ * mail anyone else.
  */
-const FROM = { email: 'noreply@contact.ff14-kanade.jp', name: 'KANADE Contact Form' }
+export const RESEND_URL = 'https://api.resend.com/emails'
+const FROM = 'KANADE Contact Form <noreply@contact.ff14-kanade.jp>'
 const TO = 'contact@ff14-kanade.jp'
 
 const HTML_ESCAPES: Record<string, string> = {
@@ -33,13 +36,28 @@ export function contactHtml(msg: ContactMessage): string {
   return `<pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(contactText(msg))}</pre>`
 }
 
-export const sendContactEmail: ContactNotifier = async (msg, env) => {
-  await env.CONTACT_EMAIL.send({
+/** Request body for Resend's POST /emails. */
+export function resendPayload(msg: ContactMessage) {
+  return {
     from: FROM,
-    to: TO,
+    to: [TO],
     subject: contactSubject(msg),
     text: contactText(msg),
     html: contactHtml(msg),
-    ...(msg.email ? { replyTo: msg.email } : {}),
+    ...(msg.email ? { reply_to: msg.email } : {}),
+  }
+}
+
+export const sendContactEmail: ContactNotifier = async (msg, env) => {
+  if (!env.RESEND_API_KEY) throw new Error('RESEND_API_KEY is not set')
+  const res = await fetch(RESEND_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(resendPayload(msg)),
+    signal: AbortSignal.timeout(10_000),
   })
+  if (!res.ok) throw new Error(`Resend HTTP ${res.status}`)
 }

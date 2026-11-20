@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest'
 import worker from '../index'
 import type { Env } from '../types'
 
@@ -13,21 +13,32 @@ const valid = {
   turnstileToken: 'tok',
 }
 
-let send: ReturnType<typeof vi.fn>
-let siteverify: ReturnType<typeof vi.fn>
-let limit: ReturnType<typeof vi.fn>
+const WEBHOOK = 'https://discord.com/api/webhooks/1/x'
+
+// One fake per outside service; the global fetch routes to them by URL.
+let siteverify: Mock<() => Promise<Response>>
+let resend: Mock<() => Promise<Response>>
+let discord: Mock<() => Promise<Response>>
+let limit: Mock<(opts: { key: string }) => Promise<{ success: boolean }>>
 let env: Env
 
 beforeEach(() => {
-  send = vi.fn(async () => ({ messageId: 'm1' }))
   siteverify = vi.fn(async () => Response.json({ success: true }))
+  resend = vi.fn(async () => Response.json({ id: 'e1' }))
+  discord = vi.fn(async () => new Response(null, { status: 204 }))
   limit = vi.fn(async () => ({ success: true }))
-  vi.stubGlobal('fetch', siteverify)
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    if (url.startsWith('https://challenges.cloudflare.com/')) return siteverify()
+    if (url.startsWith('https://api.resend.com/')) return resend()
+    if (url.startsWith('https://discord.com/')) return discord()
+    throw new Error(`unexpected fetch ${url}`)
+  }))
   vi.spyOn(console, 'error').mockImplementation(() => {})
   env = {
     CORS_ORIGIN: 'https://example.com',
-    CONTACT_EMAIL: { send },
     TURNSTILE_SECRET_KEY: 'secret',
+    RESEND_API_KEY: 're_test',
+    CONTACT_DISCORD_WEBHOOK: WEBHOOK,
     CONTACT_LIMITER: { limit },
   } as unknown as Env
 })
@@ -37,22 +48,22 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function post(body: unknown, init: RequestInit = {}): Promise<Response> {
+function post(body: unknown): Promise<Response> {
   return worker.fetch(new Request('https://api.example.com/api/contact', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.7' },
     body: typeof body === 'string' ? body : JSON.stringify(body),
-    ...init,
   }), env)
 }
 
 describe('POST /api/contact', () => {
-  it('verifies the token and sends one email', async () => {
+  it('verifies the token and delivers to Discord and email', async () => {
     const res = await post(valid)
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ ok: true })
     expect(siteverify).toHaveBeenCalledTimes(1)
-    expect(send).toHaveBeenCalledTimes(1)
+    expect(discord).toHaveBeenCalledTimes(1)
+    expect(resend).toHaveBeenCalledTimes(1)
     expect(limit).toHaveBeenCalledWith({ key: '203.0.113.7' })
   })
 
@@ -63,16 +74,14 @@ describe('POST /api/contact', () => {
 
   it('returns 429 when the IP is over the limit, before anything else', async () => {
     limit.mockResolvedValueOnce({ success: false })
-    const res = await post(valid)
-    expect(res.status).toBe(429)
+    expect((await post(valid)).status).toBe(429)
     expect(siteverify).not.toHaveBeenCalled()
-    expect(send).not.toHaveBeenCalled()
+    expect(discord).not.toHaveBeenCalled()
   })
 
   it('rejects bodies over 16 KB', async () => {
-    const res = await post({ ...valid, message: 'a'.repeat(17_000) })
-    expect(res.status).toBe(413)
-    expect(send).not.toHaveBeenCalled()
+    expect((await post({ ...valid, message: 'a'.repeat(17_000) })).status).toBe(413)
+    expect(discord).not.toHaveBeenCalled()
   })
 
   it('rejects invalid JSON', async () => {
@@ -84,33 +93,45 @@ describe('POST /api/contact', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ ok: true })
     expect(siteverify).not.toHaveBeenCalled()
-    expect(send).not.toHaveBeenCalled()
+    expect(discord).not.toHaveBeenCalled()
+    expect(resend).not.toHaveBeenCalled()
   })
 
   it('returns 400 for invalid fields without calling siteverify', async () => {
-    const res = await post({ ...valid, characterName: 'Kanade' })
-    expect(res.status).toBe(400)
+    expect((await post({ ...valid, characterName: 'Kanade' })).status).toBe(400)
     expect(siteverify).not.toHaveBeenCalled()
   })
 
   it('returns 403 when Turnstile rejects the token', async () => {
     siteverify.mockResolvedValueOnce(Response.json({ success: false }))
-    const res = await post(valid)
-    expect(res.status).toBe(403)
-    expect(send).not.toHaveBeenCalled()
+    expect((await post(valid)).status).toBe(403)
+    expect(discord).not.toHaveBeenCalled()
+    expect(resend).not.toHaveBeenCalled()
   })
 
   it('returns 502 when siteverify is unreachable', async () => {
     siteverify.mockRejectedValueOnce(new Error('network'))
     expect((await post(valid)).status).toBe(502)
-    expect(send).not.toHaveBeenCalled()
+    expect(discord).not.toHaveBeenCalled()
   })
 
-  it('returns 502 with a generic message when sending fails', async () => {
-    send.mockRejectedValueOnce(Object.assign(new Error('boom'), { code: 'E_DELIVERY_FAILED' }))
+  it('succeeds if at least one channel delivered', async () => {
+    discord.mockResolvedValueOnce(new Response('down', { status: 500 }))
+    expect((await post(valid)).status).toBe(200)
+    expect(resend).toHaveBeenCalledTimes(1)
+  })
+
+  it('returns 502 with a generic message when every channel fails', async () => {
+    discord.mockResolvedValueOnce(new Response('down', { status: 500 }))
+    resend.mockResolvedValueOnce(new Response('down', { status: 500 }))
     const res = await post(valid)
     expect(res.status).toBe(502)
-    expect(JSON.stringify(await res.json())).not.toContain('E_DELIVERY_FAILED')
+    expect(await res.json()).toEqual({ error: 'Could not send' })
+  })
+
+  it('returns 502 when no channel is configured, rather than dropping the message', async () => {
+    env = { ...env, RESEND_API_KEY: undefined, CONTACT_DISCORD_WEBHOOK: undefined } as Env
+    expect((await post(valid)).status).toBe(502)
   })
 
   it('works without a limiter binding (local dev)', async () => {

@@ -26,14 +26,11 @@ name = "AUTH_LIMITER"
 namespace_id = "1001"
 simple = { limit = 30, period = 60 }
 
-# Contact form mail. Sent from noreply@contact.ff14-kanade.jp (Email Routing is
-# enabled on that subdomain) and locked to one verified destination, so the
-# worker cannot be used to mail anyone else. To change where messages go, add
-# and verify the new address under Email Routing → Destination addresses, then
-# change destination_address here and TO in src/contact/emailNotifier.ts.
-[[send_email]]
-name = "CONTACT_EMAIL"
-destination_address = "contact@ff14-kanade.jp"
+# Contact form delivery is set by secrets (npx wrangler secret put <NAME>):
+#   TURNSTILE_SECRET_KEY     required; Cloudflare → Turnstile → the widget's secret key
+#   CONTACT_DISCORD_WEBHOOK  optional; webhook URL of a private Discord channel
+#   RESEND_API_KEY           optional; Resend sending key for contact.ff14-kanade.jp
+# At least one of the last two must be set or every message fails with 502.
 
 # Per-IP limit on contact form sends. period must be 10 or 60 seconds.
 [[ratelimits]]

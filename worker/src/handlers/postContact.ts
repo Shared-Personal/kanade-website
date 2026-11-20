@@ -61,13 +61,23 @@ async function readJson(request: Request): Promise<unknown> {
   }
 }
 
+/**
+ * Sends to every configured channel at once. The message counts as delivered
+ * if at least one channel took it, so a Discord outage alone doesn't make the
+ * visitor retry and duplicate the email.
+ */
 async function notifyAll(msg: ContactMessage, env: Env): Promise<boolean> {
-  try {
-    for (const notify of getContactNotifiers()) await notify(msg, env)
-    return true
-  } catch (err) {
-    const code = (err as { code?: unknown })?.code
-    console.error('[contact] delivery failed:', code ?? (err instanceof Error ? err.message : err))
+  const notifiers = getContactNotifiers(env)
+  if (notifiers.length === 0) {
+    console.error('[contact] no channel configured: set CONTACT_DISCORD_WEBHOOK and/or RESEND_API_KEY')
     return false
   }
+  const results = await Promise.allSettled(notifiers.map(notify => notify(msg, env)))
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      const reason = result.reason
+      console.error('[contact] delivery failed:', reason instanceof Error ? reason.message : reason)
+    }
+  }
+  return results.some(result => result.status === 'fulfilled')
 }
