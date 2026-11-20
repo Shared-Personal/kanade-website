@@ -50,8 +50,7 @@ export default function Admin() {
 
       const res = await fetch(`${API_URL}/events`)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = await res.json() as unknown[]
-      setEvents(mapRemoteEvents(data))
+      setEvents(mapRemoteEvents(await res.json()))
       setApiKey(key)
       setAuthenticated(true)
     } catch (err) {

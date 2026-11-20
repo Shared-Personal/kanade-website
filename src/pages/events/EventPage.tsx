@@ -62,7 +62,8 @@ function EventImageGrid({ title, srcs, lightboxOffset, onOpen, captions = [], la
       <div className={`grid gap-3 ${gridClass}`}>
         {srcs.map((src, i) => (
           <button
-            key={src}
+            // Banner and poster can be the same URL, so src alone is not a unique key.
+            key={`${i}-${src}`}
             onClick={() => onOpen(lightboxOffset + i)}
             className={`relative overflow-hidden rounded-xl group cursor-zoom-in${layout === 'fixed' ? ' aspect-video' : ''}`}
           >

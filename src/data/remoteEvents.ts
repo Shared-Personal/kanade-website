@@ -60,7 +60,8 @@ export function mapRemoteEvent(raw: unknown): Event {
 }
 
 /** Maps an API list response, skipping (and logging) malformed rows instead of crashing the page. */
-export function mapRemoteEvents(data: unknown[]): Event[] {
+export function mapRemoteEvents(data: unknown): Event[] {
+  if (!Array.isArray(data)) throw new Error('Remote events response is not an array')
   const events: Event[] = []
   for (const raw of data) {
     try {
@@ -75,6 +76,5 @@ export function mapRemoteEvents(data: unknown[]): Event[] {
 export async function fetchRemoteEvents(): Promise<Event[]> {
   const res = await fetch(`${API_URL}/events`)
   if (!res.ok) throw new Error(`Failed to fetch remote events: ${res.status}`)
-  const data = await res.json() as unknown[]
-  return mapRemoteEvents(data)
+  return mapRemoteEvents(await res.json())
 }

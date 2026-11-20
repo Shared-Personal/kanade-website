@@ -4,5 +4,4 @@ node_modules
 dist
 /docs
 worker/node_modules/
-/.github
 .wrangler/

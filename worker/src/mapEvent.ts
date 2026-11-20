@@ -13,6 +13,7 @@ function parseJsonField<T>(raw: string | null): T | undefined {
 }
 
 export function mapD1EventToResponse(row: D1Event): EventResponse {
+  const memberIds = parseJsonArray<number>(row.member_ids)
   return {
     id: row.id,
     slug: row.slug,
@@ -32,9 +33,7 @@ export function mapD1EventToResponse(row: D1Event): EventResponse {
     ...(row.banner_position  ? { bannerPosition: row.banner_position }  : {}),
     ...(row.poster_image     ? { posterImage: row.poster_image }        : {}),
     tags: parseJsonArray<string>(row.tags),
-    memberIds: parseJsonArray<number>(row.member_ids).length > 0
-      ? parseJsonArray<number>(row.member_ids)
-      : undefined,
+    memberIds: memberIds.length > 0 ? memberIds : undefined,
     screenshots: parseJsonField<Array<{ src: string; caption?: string }>>(row.screenshots),
   }
 }

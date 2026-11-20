@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mapRemoteEvent, STATIC_IDS_RESERVED_BELOW } from '../../remoteEvents'
+import { mapRemoteEvent, mapRemoteEvents, STATIC_IDS_RESERVED_BELOW } from '../../remoteEvents'
 
 describe('mapRemoteEvent', () => {
   it('maps required fields and offsets the id', () => {
@@ -60,5 +60,16 @@ describe('mapRemoteEvent', () => {
     }
     const result = mapRemoteEvent(raw as never)
     expect(result.tags).toEqual([])
+  })
+})
+
+describe('mapRemoteEvents', () => {
+  it('throws a clear error when the response body is not an array', () => {
+    expect(() => mapRemoteEvents({ error: 'oops' })).toThrow('Remote events response is not an array')
+  })
+
+  it('skips malformed rows and keeps valid ones', () => {
+    const valid = { id: 1, slug: 'a', title: 'A', date: '2026-01-01', time: '12:00 JST' }
+    expect(mapRemoteEvents([valid, null]).map(e => e.slug)).toEqual(['a'])
   })
 })
