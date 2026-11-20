@@ -1,50 +1,60 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { events } from './src/data/events'
+import { homeSeo } from './src/seo/pages'
+import { injectSeo } from './src/seo/renderHead'
+import { prerenderTargets, renderRobots, renderSitemap } from './src/seo/routes'
 
-interface SitemapEntry {
-  path: string
-  priority: string
-  changefreq: string
-}
+const DEFAULT_SITE_URL = 'https://ff14-kanade.jp'
 
-const STATIC_PAGES: SitemapEntry[] = [
-  { path: '/',        priority: '1.0', changefreq: 'monthly' },
-  { path: '/events',  priority: '0.9', changefreq: 'weekly' },
-  { path: '/members', priority: '0.7', changefreq: 'monthly' },
-  { path: '/gallery', priority: '0.7', changefreq: 'monthly' },
-  { path: '/contact', priority: '0.5', changefreq: 'yearly' },
-]
-
-/** Emits sitemap.xml at build time so every static event page is always listed. */
-function sitemapPlugin(siteUrl: string): Plugin {
+/**
+ * Writes one HTML file per known route with route-specific <head> tags
+ * (title, description, canonical, OG/Twitter, JSON-LD), plus sitemap.xml and robots.txt.
+ * The React app still renders every page client-side.
+ */
+function seoPlugin(siteUrl: string): Plugin {
+  let outDir = 'dist'
+  let isBuild = false
+  let buildFailed = false
   return {
-    name: 'kanade-sitemap',
-    apply: 'build',
+    name: 'kanade-seo',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir)
+      isBuild = config.command === 'build'
+    },
+    buildEnd(error) {
+      buildFailed = Boolean(error)
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler: html => injectSeo(html, homeSeo(siteUrl)),
+    },
     generateBundle() {
-      const entries: SitemapEntry[] = [
-        ...STATIC_PAGES,
-        ...events.map(e => ({ path: `/events/${e.slug}`, priority: '0.8', changefreq: 'monthly' })),
-      ]
-      const urls = entries
-        .map(({ path, priority, changefreq }) =>
-          `  <url>\n    <loc>${siteUrl}${path}</loc>\n    <priority>${priority}</priority>\n    <changefreq>${changefreq}</changefreq>\n  </url>`,
-        )
-        .join('\n')
-      this.emitFile({
-        type: 'asset',
-        fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
-      })
+      const targets = prerenderTargets(siteUrl, events)
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(targets) })
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: renderRobots(siteUrl) })
+    },
+    async closeBundle() {
+      // Skip after a failed build so a missing dist/index.html can't mask the real error.
+      if (!isBuild || buildFailed) return
+      const template = await readFile(resolve(outDir, 'index.html'), 'utf8')
+      for (const { file, seo } of prerenderTargets(siteUrl, events)) {
+        if (file === 'index.html') continue // already rendered by transformIndexHtml
+        const dest = resolve(outDir, file)
+        await mkdir(dirname(dest), { recursive: true })
+        await writeFile(dest, injectSeo(template, seo))
+      }
     },
   }
 }
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
-  const siteUrl = (env.VITE_SITE_URL ?? 'https://kanade-website.pages.dev').replace(/\/$/, '')
+  const siteUrl = (env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, '')
   return {
-    plugins: [react(), sitemapPlugin(siteUrl)],
+    plugins: [react(), seoPlugin(siteUrl)],
     base: '/',
   }
 })

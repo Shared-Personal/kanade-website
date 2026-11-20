@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { useSEO } from '../hooks/useSEO'
-import { useJsonLd } from '../hooks/useJsonLd'
 import { revealDelayClass } from '../utils/animations'
 import { Calendar, Users, ImageIcon, ChevronDown } from 'lucide-react'
 import { getUpcomingEvents, isEventOngoing, events } from '../data/events'
@@ -10,7 +9,8 @@ import { useInView } from '../hooks/useInView'
 import { TILE_GRADIENTS } from '../data/constants'
 import { BASE_URL as BASE } from '../data/config'
 import { parseEventDate } from '../utils/parseEventDate'
-import { SITE_URL, TWITTER_URL } from '../data/config'
+import { SITE_URL } from '../data/config'
+import { homeSeo } from '../seo/pages'
 
 const INVIEW_OPTS_01 = { threshold: 0.1 }
 
@@ -283,20 +283,10 @@ function GalleryTeaser() {
   )
 }
 
-// Module-level so the object reference is stable across renders — avoids re-firing the
-// useJsonLd effect on every Home render (effect deps include the data object).
-const ORG_JSONLD = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'KANADE',
-  url: SITE_URL,
-  sameAs: [TWITTER_URL],
-  logo: `${SITE_URL}/logos/logo.png`,
-}
+const HOME_SEO = homeSeo(SITE_URL)
 
 export default function Home() {
-  useSEO({ title: 'KANADE | Performing Group', description: 'Meet KANADE Performing Group!', url: '/' })
-  useJsonLd(ORG_JSONLD, 'org-jsonld')
+  useSEO(HOME_SEO)
   return (
     <>
       <HeroSection />

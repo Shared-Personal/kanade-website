@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useSEO } from '../hooks/useSEO'
-import { BASE_URL as BASE } from '../data/config'
+import { membersSeo } from '../seo/pages'
+import { BASE_URL as BASE, SITE_URL } from '../data/config'
 
 function XLogo({ size = 11 }: { size?: number }) {
   return (
@@ -187,8 +188,10 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
 
 const ALL_ROLES: MemberRole[] = ['Representative', 'SubRepresentative', 'Performer', 'Housing', 'MC', 'Manager', 'Staff', 'Streamer']
 
+const MEMBERS_SEO = membersSeo(SITE_URL)
+
 export default function Members() {
-  useSEO({ title: 'Members — KANADE', description: 'Meet our members', url: '/members' })
+  useSEO(MEMBERS_SEO)
   const [activeRole, setActiveRole] = useState<MemberRole | 'all' | 'leadership'>('all')
   const { t } = useLang()
   const { ref: filtersRef, inView: filtersInView } = useInView()

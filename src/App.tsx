@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { LanguageProvider } from './context/LanguageContext'
 import Layout from './components/Layout'
 
@@ -10,6 +10,7 @@ const Members     = lazy(() => import('./pages/Members'))
 const Gallery     = lazy(() => import('./pages/Gallery'))
 const Contact     = lazy(() => import('./pages/Contact'))
 const Admin       = lazy(() => import('./pages/Admin'))
+const NotFound    = lazy(() => import('./pages/NotFound'))
 
 function PageFallback() {
   return <div className="min-h-screen bg-kanade-charcoal" />
@@ -29,7 +30,7 @@ export default function App() {
             <Route path="gallery"             element={<Gallery />}     />
             <Route path="contact"             element={<Contact />}     />
             <Route path="admin"               element={<Admin />}       />
-            <Route path="*"                   element={<Navigate to="/" replace />} />
+            <Route path="*"                   element={<NotFound />}    />
           </Route>
         </Routes>
       </Suspense>

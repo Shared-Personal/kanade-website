@@ -4,7 +4,7 @@
 export function parseJstHoursMinutes(time: string): { hours: number; minutes: number } {
   const match = time.match(/(\d{1,2}):(\d{2})/)
   if (!match) {
-    if (import.meta.env.DEV) console.error(`[parseJstHoursMinutes] could not parse time: "${time}"`)
+    if (import.meta.env?.DEV) console.error(`[parseJstHoursMinutes] could not parse time: "${time}"`)
     return { hours: 23, minutes: 59 }
   }
   let hours = parseInt(match[1], 10)

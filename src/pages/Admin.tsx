@@ -1,8 +1,12 @@
 import { useState, useCallback } from 'react'
 import type { Event } from '../data/events/types'
-import { API_URL } from '../data/config'
+import { API_URL, SITE_URL } from '../data/config'
 import { mapRemoteEvent, mapRemoteEvents } from '../data/remoteEvents'
 import { buildPatchBody, emptyForm, type EditForm } from '../utils/adminForm'
+import { useSEO } from '../hooks/useSEO'
+import { adminSeo } from '../seo/pages'
+
+const ADMIN_SEO = adminSeo(SITE_URL)
 
 const TEXT_FIELDS: [keyof EditForm, string][] = [
   ['venue',           'Venue'],
@@ -32,6 +36,7 @@ export default function Admin() {
   const [saving, setSaving]           = useState(false)
   const [saveError, setSaveError]     = useState('')
   const [saveSuccess, setSaveSuccess] = useState('')
+  useSEO(ADMIN_SEO)
 
   const loadEvents = useCallback(async (key: string) => {
     setLoadError('')

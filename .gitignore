@@ -5,3 +5,4 @@ dist
 /docs
 worker/node_modules/
 /.github
+.wrangler/

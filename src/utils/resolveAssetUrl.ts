@@ -1,4 +1,4 @@
-import { BASE_URL, SITE_URL } from '../data/config'
+import { BASE_URL } from '../data/config'
 
 const ABSOLUTE_URL = /^https?:\/\//
 
@@ -9,9 +9,4 @@ const ABSOLUTE_URL = /^https?:\/\//
  */
 export function resolveAssetUrl(path: string): string {
   return ABSOLUTE_URL.test(path) ? path : `${BASE_URL}${path}`
-}
-
-/** Same, but absolute output for og:image / JSON-LD consumers. */
-export function resolveAssetUrlAbsolute(path: string): string {
-  return ABSOLUTE_URL.test(path) ? path : `${SITE_URL}/${path}`
 }

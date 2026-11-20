@@ -2,6 +2,8 @@ import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Calendar, ExternalLink, Loader2 } from 'lucide-react'
 import { useSEO } from '../hooks/useSEO'
+import { SITE_URL } from '../data/config'
+import { eventsSeo } from '../seo/pages'
 import { events as staticEvents, isEventPast, isEventOngoing, type Event } from '../data/events'
 import { useRemoteEvents } from '../hooks/useRemoteEvents'
 import { useLang } from '../context/LanguageContext'
@@ -104,8 +106,10 @@ function EventCard({ event, index, isRemote }: { event: Event; index: number; is
   )
 }
 
+const EVENTS_SEO = eventsSeo(SITE_URL)
+
 export default function Events() {
-  useSEO({ title: 'Events — KANADE', description: 'Live performances across Eorzea', url: '/events' })
+  useSEO(EVENTS_SEO)
   const [filter, setFilter] = useState<Filter>('upcoming')
   const { t } = useLang()
   const { ref: filtersRef, inView: filtersInView } = useInView()

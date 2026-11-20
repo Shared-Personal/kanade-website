@@ -1,33 +1,9 @@
 import { useEffect } from 'react'
-import { SITE_URL } from '../data/config'
+import { metaTags } from '../seo/renderHead'
+import type { PageSeo } from '../seo/types'
 
-const DEFAULT_IMAGE = `${SITE_URL}/logos/logo.png`
-
-interface SEOProps {
-  title: string
-  description: string
-  image?: string
-  url?: string
-}
-
-type MetaField =
-  | { key: 'description' | 'twitter:title' | 'twitter:description' | 'twitter:image'; attr: 'name' }
-  | { key: 'og:title' | 'og:description' | 'og:image' | 'og:url'; attr: 'property' }
-
-const META_FIELDS: readonly MetaField[] = [
-  { key: 'description',         attr: 'name' },
-  { key: 'og:title',            attr: 'property' },
-  { key: 'og:description',      attr: 'property' },
-  { key: 'og:image',            attr: 'property' },
-  { key: 'og:url',              attr: 'property' },
-  { key: 'twitter:title',       attr: 'name' },
-  { key: 'twitter:description', attr: 'name' },
-  { key: 'twitter:image',       attr: 'name' },
-] as const
-
-function setMeta(attr: 'name' | 'property', key: string, content: string) {
-  const selector = `meta[${attr}="${key}"]`
-  let el = document.head.querySelector<HTMLMetaElement>(selector)
+function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
   if (!el) {
     el = document.createElement('meta')
     el.setAttribute(attr, key)
@@ -36,26 +12,40 @@ function setMeta(attr: 'name' | 'property', key: string, content: string) {
   el.setAttribute('content', content)
 }
 
-export function useSEO({ title, description, image = DEFAULT_IMAGE, url }: SEOProps) {
-  const fullTitle = title.includes('KANADE') ? title : `${title} — KANADE`
-  const fullUrl = url ? `${SITE_URL}${url}` : SITE_URL
+function setCanonical(url: string | null) {
+  let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+  if (url === null) {
+    link?.remove()
+    return
+  }
+  if (!link) {
+    link = document.createElement('link')
+    link.rel = 'canonical'
+    document.head.appendChild(link)
+  }
+  link.href = url
+}
 
+/**
+ * Applies a page's SEO tags to document.head after client-side navigation.
+ * Build-time HTML (vite.config.ts) renders the same PageSeo, so first load already matches.
+ * Pass a stable (module-level or memoized) object; pass null to leave the head untouched.
+ */
+export function useSEO(seo: PageSeo | null) {
   useEffect(() => {
-    document.title = fullTitle
+    if (!seo) return
+    document.title = seo.title
+    for (const tag of metaTags(seo)) upsertMeta(tag.attr, tag.key, tag.content)
+    if (seo.noindex) document.head.querySelector('meta[property="og:url"]')?.remove()
+    setCanonical(seo.noindex ? null : seo.url)
 
-    const values: Record<MetaField['key'], string> = {
-      'description':         description,
-      'og:title':            fullTitle,
-      'og:description':      description,
-      'og:image':            image,
-      'og:url':              fullUrl,
-      'twitter:title':       fullTitle,
-      'twitter:description': description,
-      'twitter:image':       image,
+    document.head.querySelectorAll('script[data-seo-jsonld]').forEach(el => el.remove())
+    for (const data of seo.jsonLd) {
+      const script = document.createElement('script')
+      script.type = 'application/ld+json'
+      script.setAttribute('data-seo-jsonld', '')
+      script.textContent = JSON.stringify(data)
+      document.head.appendChild(script)
     }
-
-    for (const { key, attr } of META_FIELDS) {
-      setMeta(attr, key, values[key])
-    }
-  }, [fullTitle, description, image, fullUrl])
+  }, [seo])
 }

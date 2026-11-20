@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useSEO } from '../hooks/useSEO'
+import { SITE_URL } from '../data/config'
+import { gallerySeo } from '../seo/pages'
 import { revealDelayClass } from '../utils/animations'
 import { ImageIcon } from 'lucide-react'
 import { useLang } from '../context/LanguageContext'
@@ -77,8 +79,10 @@ function GalleryTile({
   )
 }
 
+const GALLERY_SEO = gallerySeo(SITE_URL)
+
 export default function Gallery() {
-  useSEO({ title: 'Gallery — KANADE', description: 'Screenshots from our events', url: '/gallery' })
+  useSEO(GALLERY_SEO)
   const [activeCategory, setActiveCategory] = useState<GalleryImage['category'] | 'all'>('all')
   const [lightboxIndex,  setLightboxIndex]  = useState<number | null>(null)
   const { t, lang } = useLang()

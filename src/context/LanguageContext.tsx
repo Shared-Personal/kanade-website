@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useMemo } from 'react'
+import { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react'
 
 export type Lang = 'ja' | 'en'
 
@@ -30,6 +30,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }), [])
   const t = useCallback((ja: string, en: string) => (lang === 'ja' ? ja : en), [lang])
   const value = useMemo(() => ({ lang, toggle, t }), [lang, toggle, t])
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
 
   return (
     <LanguageContext.Provider value={value}>

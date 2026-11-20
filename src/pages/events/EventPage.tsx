@@ -6,8 +6,9 @@ import {
 } from 'lucide-react'
 import { getEventBySlug, isEventPast, isEventOngoing } from '../../data/events'
 import { useSEO } from '../../hooks/useSEO'
-import { useJsonLd } from '../../hooks/useJsonLd'
-import { resolveAssetUrl, resolveAssetUrlAbsolute } from '../../utils/resolveAssetUrl'
+import { SITE_URL } from '../../data/config'
+import { eventSeo, notFoundSeo } from '../../seo/pages'
+import { resolveAssetUrl } from '../../utils/resolveAssetUrl'
 import { parseEventDate } from '../../utils/parseEventDate'
 import { members, type Member } from '../../data/members'
 import { RoleBadge } from '../../components/RoleBadge'
@@ -15,7 +16,6 @@ import { useLang } from '../../context/LanguageContext'
 import { useInView } from '../../hooks/useInView'
 import Lightbox from '../../components/Lightbox'
 import { EventDateBlock, EventMeta, EventTags } from '../../components/events'
-import { buildEventJsonLd } from '../../utils/eventJsonLd'
 import { parseHashtags } from '../../utils/parseHashtags'
 import { useRemoteEvents } from '../../hooks/useRemoteEvents'
 import { safeExternalUrl } from '../../utils/safeExternalUrl'
@@ -108,14 +108,12 @@ export default function EventDetail() {
 
   const event = staticEvent ?? remoteEvent
 
-  useSEO({
-    title: event ? `${event.title} — KANADE` : 'Event Details — KANADE',
-    description: event ? event.description : 'Event Details',
-    image: event?.bannerImage ? resolveAssetUrlAbsolute(event.bannerImage) : undefined,
-    url: `/events/${slug}`,
-  })
-
-  useJsonLd(event ? buildEventJsonLd(event) : null, 'event-jsonld')
+  const seo = useMemo(() => {
+    if (event) return eventSeo(event, SITE_URL)
+    if (remoteState.status === 'loading') return null
+    return notFoundSeo(SITE_URL)
+  }, [event, remoteState.status])
+  useSEO(seo)
 
   if (!event) {
     if (remoteState.status === 'loading') {

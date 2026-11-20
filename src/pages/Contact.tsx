@@ -4,7 +4,8 @@ import { Send, XIcon, Mail, MessageSquare, CheckCircle } from 'lucide-react'
 import { useLang } from '../context/LanguageContext'
 import { useInView } from '../hooks/useInView'
 
-import { TWITTER_URL, CONTACT_EMAIL } from '../data/config'
+import { TWITTER_URL, CONTACT_EMAIL, SITE_URL } from '../data/config'
+import { contactSeo } from '../seo/pages'
 
 type FormState = 'idle' | 'success'
 
@@ -197,8 +198,10 @@ function ContactForm({
   )
 }
 
+const CONTACT_SEO = contactSeo(SITE_URL)
+
 export default function Contact() {
-  useSEO({ title: 'Contact — KANADE', description: 'Get in touch with KANADE', url: '/contact' })
+  useSEO(CONTACT_SEO)
   const [form,   setForm]   = useState<FormData>(EMPTY_FORM)
   const [status, setStatus] = useState<FormState>('idle')
   const [errors, setErrors] = useState<Partial<FormData>>({})
