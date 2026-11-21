@@ -21,6 +21,14 @@ import { RoleBadge } from '../components/RoleBadge'
 const MEMBER_CARD_INVIEW_OPTS = { threshold: 0.1 }
 
 const FLIP_MS = 500
+const FLIP_HALF_MS = FLIP_MS / 2
+// Point-symmetric ease-in-out: the card is edge-on (90°) at exactly half the duration.
+// The default `ease` curve is lopsided and reaches 90° at ~30%, which left the card blank
+// between the front turning away and the back's delayed visibility switch.
+const FLIP_EASING = 'cubic-bezier(0.45, 0, 0.55, 1)'
+const CONTENT_FADE_MS = 150
+// Incoming contents fade in over the last stretch of the turn, landing as the card settles flat.
+const CONTENT_FADE_IN_DELAY_MS = FLIP_MS - CONTENT_FADE_MS
 const CARD_MIN_HEIGHT = '320px'
 // `visibility` toggling (not display:none) is intentional: display:none removes the element
 // from the stacking context and breaks the CSS 3D flip — the rotated back face disappears
@@ -32,7 +40,17 @@ const CARD_FACE_STYLE: React.CSSProperties = {
   boxShadow: '0 4px 24px rgba(0,0,0,0.2)',
   backfaceVisibility: 'hidden',
   WebkitBackfaceVisibility: 'hidden',
-  transition: `visibility 0s linear ${FLIP_MS / 2}ms`,
+  transition: `visibility 0s linear ${FLIP_HALF_MS}ms`,
+}
+
+// Only the face's shell (background + border) visibly rotates. Its contents — above all
+// the portrait — fade out as the turn begins and the incoming face's contents fade in
+// as it settles, so the photo is never seen spinning in 3D.
+function faceContentStyle(shown: boolean): React.CSSProperties {
+  return {
+    opacity: shown ? 1 : 0,
+    transition: `opacity ${CONTENT_FADE_MS}ms ease-out ${shown ? CONTENT_FADE_IN_DELAY_MS : 0}ms`,
+  }
 }
 
 function PageHeader() {
@@ -94,7 +112,7 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
         className="relative w-full"
         style={{
           transformStyle: 'preserve-3d',
-          transition: `transform ${FLIP_MS}ms`,
+          transition: `transform ${FLIP_MS}ms ${FLIP_EASING}`,
           transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
           minHeight: CARD_MIN_HEIGHT,
         }}
@@ -104,6 +122,9 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
           className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center text-center p-6 border border-white/8"
           style={{ ...CARD_FACE_STYLE, visibility: flipped ? 'hidden' : 'visible' }}
         >
+          {/* flex-1 + min-h-0 keep this wrapper bounded by the face, so the avatar box can
+              still shrink to fit the card as it did before the wrapper existed. */}
+          <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center" style={faceContentStyle(!flipped)}>
           {/* Avatar */}
           {member.image ? (
             <div className="w-full h-52 rounded-xl overflow-hidden mb-4">
@@ -163,6 +184,7 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
           <p className="text-kanade-sand/30 text-xs mt-4">
             {t('クリックして紹介を読む', 'Click to read bio')}
           </p>
+          </div>
         </div>
 
         {/* Back */}
@@ -170,6 +192,7 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
           className="absolute inset-0 rounded-2xl flex flex-col justify-center p-6 border border-white/8"
           style={{ ...CARD_FACE_STYLE, transform: 'rotateY(180deg)', visibility: flipped ? 'visible' : 'hidden' }}
         >
+          <div className="flex min-h-0 flex-1 flex-col" style={faceContentStyle(flipped)}>
           <div className="flex flex-wrap gap-1 mb-3">
             {member.roles.map(role => (
               <RoleBadge key={role} role={role} label={roleLabels[role]} />
@@ -180,6 +203,7 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
           <p className="text-kanade-sand/30 text-xs mt-4">
             {t('クリックして戻る', 'Click to flip back')}
           </p>
+          </div>
         </div>
       </div>
     </div>
