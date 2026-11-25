@@ -10,6 +10,7 @@ import { handleOptions, jsonResponse, notFound } from './cors'
 import { requireApiKey } from './auth'
 import { isValidDiscordRef } from './discordRef'
 import { safeDecode } from './safeDecode'
+import { isEventWrite, triggerSiteRebuild } from './rebuild'
 
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url)
@@ -70,13 +71,20 @@ async function route(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+    let response: Response
     try {
-      return await route(request, env)
+      response = await route(request, env)
     } catch (err) {
       // Log server-side only; never send internal error details to the client.
       console.error('[worker] unhandled error:', err instanceof Error ? err.stack ?? err.message : err)
       return jsonResponse({ error: 'Internal server error' }, env, 500)
     }
+    // Rebuild the site in the background so the change gets a prerendered page.
+    // waitUntil keeps the worker alive for it without delaying the bot's response.
+    if (response.ok && isEventWrite(request.method, new URL(request.url).pathname)) {
+      ctx?.waitUntil(triggerSiteRebuild(env))
+    }
+    return response
   },
 }

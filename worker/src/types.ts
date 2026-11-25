@@ -18,6 +18,12 @@ export interface Env {
   TURNSTILE_SECRET_KEY: string
   /** Per-IP limit on contact form sends. Optional like AUTH_LIMITER. */
   CONTACT_LIMITER?: RateLimiter
+  /**
+   * Cloudflare Pages deploy hook URL (`npx wrangler secret put PAGES_DEPLOY_HOOK`).
+   * POSTed after every event change so the site prerenders it. Optional: unset means no rebuilds.
+   * The URL itself is the credential, so it must never be logged.
+   */
+  PAGES_DEPLOY_HOOK?: string
 }
 
 /** Raw row as stored in D1 — all JSON arrays are serialized strings */

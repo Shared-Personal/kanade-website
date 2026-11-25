@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import type { Event } from '../../data/events/types'
 import { events } from '../../data/events'
 import { homeSeo } from '../pages'
-import { prerenderTargets, routeFile, renderSitemap, renderRobots } from '../routes'
+import { prerenderTargets, prerenderProblem, routeFile, renderSitemap, renderRobots } from '../routes'
 
 const SITE = 'https://example.test'
 
@@ -69,5 +69,19 @@ describe('renderRobots', () => {
     expect(renderRobots(SITE)).toBe(
       'User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: https://example.test/sitemap.xml\n',
     )
+  })
+})
+
+describe('prerenderProblem', () => {
+  it('returns null for a prerenderable event', () => {
+    expect(prerenderProblem(ev('a-b'))).toBeNull()
+  })
+
+  it('names a slug that is not URL-safe, including non-ASCII worker slugs', () => {
+    expect(prerenderProblem(ev('奏-2026-11-14'))).toMatch(/not URL-safe/)
+  })
+
+  it('names a missing H:MM start time', () => {
+    expect(prerenderProblem({ ...ev('tba'), time: 'TBA' })).toMatch(/no H:MM start time/)
   })
 })

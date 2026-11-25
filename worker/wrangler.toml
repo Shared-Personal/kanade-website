@@ -32,6 +32,12 @@ simple = { limit = 30, period = 60 }
 #   RESEND_API_KEY           optional; Resend sending key for contact.ff14-kanade.jp
 # At least one of the last two must be set or every message fails with 502.
 
+# Site rebuilds on event changes (optional secret):
+#   PAGES_DEPLOY_HOOK  Cloudflare → Workers & Pages → the site's Pages project →
+#                      Settings → Builds → Deploy hooks → add one for branch "main".
+#                      The worker POSTs to it after each successful event write so
+#                      the new event gets a prerendered page. Unset = no rebuilds.
+
 # Per-IP limit on contact form sends. period must be 10 or 60 seconds.
 [[ratelimits]]
 name = "CONTACT_LIMITER"

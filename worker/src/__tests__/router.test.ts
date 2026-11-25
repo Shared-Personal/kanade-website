@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import worker from '../index'
 import { fakeDb, fakeEnv, fakeR2, authedRequest, API_ORIGIN } from './fakes'
 
@@ -72,5 +72,54 @@ describe('router', () => {
     const { env } = fakeEnv()
     const res = await worker.fetch(new Request(`${API_ORIGIN}/api/events`, { method: 'OPTIONS' }), env)
     expect(res.headers.get('Access-Control-Allow-Methods')).toContain('DELETE')
+  })
+})
+
+describe('site rebuild scheduling', () => {
+  const DELETE_PATH = '/api/events/by-discord/1234567890123456789'
+  /** A row the delete handler can find; null image columns mean no R2 clean-up. */
+  const existingEvent = () => fakeDb([{ id: 1, poster_image: null, banner_image: null, screenshots: null }])
+
+  function fakeCtx() {
+    const waitUntil = vi.fn()
+    const ctx = { waitUntil, passThroughOnException: vi.fn() } as unknown as ExecutionContext
+    return { ctx, waitUntil }
+  }
+
+  it('schedules a rebuild after a successful event delete', async () => {
+    const { env } = fakeEnv(existingEvent())
+    const { ctx, waitUntil } = fakeCtx()
+    const res = await worker.fetch(authedRequest(DELETE_PATH, { method: 'DELETE' }), env, ctx)
+    expect(res.status).toBe(200)
+    expect(waitUntil).toHaveBeenCalledOnce()
+  })
+
+  it('does not schedule a rebuild when the write fails', async () => {
+    const { env } = fakeEnv(fakeDb([null]))
+    const { ctx, waitUntil } = fakeCtx()
+    const res = await worker.fetch(authedRequest(DELETE_PATH, { method: 'DELETE' }), env, ctx)
+    expect(res.status).toBe(404)
+    expect(waitUntil).not.toHaveBeenCalled()
+  })
+
+  it('does not schedule a rebuild for an unauthenticated write', async () => {
+    const { env } = fakeEnv()
+    const { ctx, waitUntil } = fakeCtx()
+    const res = await worker.fetch(new Request(`${API_ORIGIN}${DELETE_PATH}`, { method: 'DELETE' }), env, ctx)
+    expect(res.status).toBe(401)
+    expect(waitUntil).not.toHaveBeenCalled()
+  })
+
+  it('does not schedule a rebuild for reads', async () => {
+    const { env } = fakeEnv()
+    const { ctx, waitUntil } = fakeCtx()
+    await worker.fetch(new Request(`${API_ORIGIN}/api/events`), env, ctx)
+    expect(waitUntil).not.toHaveBeenCalled()
+  })
+
+  it('still answers a successful write when called without a context', async () => {
+    const { env } = fakeEnv(existingEvent())
+    const res = await worker.fetch(authedRequest(DELETE_PATH, { method: 'DELETE' }), env)
+    expect(res.status).toBe(200)
   })
 })

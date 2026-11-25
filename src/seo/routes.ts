@@ -16,10 +16,17 @@ export function routeFile(path: string): string {
   return path === '/' ? 'index.html' : `${path.replace(/^\//, '')}.html`
 }
 
+/** Why this event cannot get a prerendered page, or null if it can. */
+export function prerenderProblem(e: Pick<Event, 'slug' | 'time'>): string | null {
+  if (!SAFE_SLUG.test(e.slug)) return `event slug is not URL-safe: "${e.slug}"`
+  if (!/\d{1,2}:\d{2}/.test(e.time)) return `event "${e.slug}" has no H:MM start time: "${e.time}"`
+  return null
+}
+
 export function prerenderTargets(siteUrl: string, events: readonly Event[]): PrerenderTarget[] {
   for (const e of events) {
-    if (!SAFE_SLUG.test(e.slug)) throw new Error(`[seo] event slug is not URL-safe: "${e.slug}"`)
-    if (!/\d{1,2}:\d{2}/.test(e.time)) throw new Error(`[seo] event "${e.slug}" has no H:MM start time: "${e.time}"`)
+    const problem = prerenderProblem(e)
+    if (problem) throw new Error(`[seo] ${problem}`)
   }
   const pages = [homeSeo, eventsSeo, membersSeo, gallerySeo, contactSeo, adminSeo].map(build => build(siteUrl))
   const targets: PrerenderTarget[] = [...pages, ...events.map(e => eventSeo(e, siteUrl))]
