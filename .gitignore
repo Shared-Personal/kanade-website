@@ -7,3 +7,6 @@ dist
 worker/node_modules/
 .wrangler/
 .dev.vars
+
+# graphify knowledge graph output (regenerate with /graphify)
+graphify-out/
