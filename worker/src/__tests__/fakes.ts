@@ -7,6 +7,10 @@ export interface FakeDbCall { sql: string; args: unknown[] }
 export interface FakeDbOptions {
   /** URLs some event still uses. Answers the media reference check; everything else is unused. */
   referencedUrls?: string[]
+  /** Results for successive `.all()` calls, in order; `[]` once used up. */
+  allResults?: Array<Array<Record<string, unknown>>>
+  /** Errors thrown by successive `.run()` calls, in order; `null` (or used up) means success. */
+  runErrors?: Array<Error | null>
 }
 
 /**
@@ -18,6 +22,8 @@ export function fakeDb(rows: Array<Record<string, unknown> | null> = [], options
   const calls: FakeDbCall[] = []
   const queue = [...rows]
   const referenced = new Set(options.referencedUrls ?? [])
+  const allQueue = [...(options.allResults ?? [])]
+  const runErrors = [...(options.runErrors ?? [])]
   const db = {
     calls,
     prepare(sql: string) {
@@ -36,11 +42,13 @@ export function fakeDb(rows: Array<Record<string, unknown> | null> = [], options
         },
         async run() {
           calls.push({ sql, args: statement.args })
+          const error = runErrors.shift()
+          if (error) throw error
           return { meta: { last_row_id: 1 } }
         },
         async all() {
           calls.push({ sql, args: statement.args })
-          return { results: [] }
+          return { results: allQueue.shift() ?? [] }
         },
       }
       return statement

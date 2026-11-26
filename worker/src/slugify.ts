@@ -9,9 +9,11 @@
  *
  * Letters that cannot be written in ASCII (Japanese, Korean, …) are dropped, and a
  * short hash of the title is added so different titles on the same date stay
- * distinct. The hash is deterministic on purpose: posting the same title and date
- * twice must give the same slug, so the UNIQUE constraint still reports it as a
- * duplicate (409) instead of creating a second event.
+ * distinct. The hash is deterministic on purpose: the same title and date always
+ * give the same base slug. A create without a Discord ref relies on that to get a
+ * 409 for a repeat post; a create with one is deduplicated by the ref instead, and
+ * a different event on the same base slug gets a numbered one (see postEvent.ts).
+ * The bot's archive folders (repo_archive.py in the Calendar Bot) mirror this logic.
  */
 export function slugify(title: string, date: string): string {
   const cleaned = title
