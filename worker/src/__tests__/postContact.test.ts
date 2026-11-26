@@ -139,3 +139,33 @@ describe('POST /api/contact', () => {
     expect((await post(valid)).status).toBe(200)
   })
 })
+
+describe('POST /api/contact hostname and size guards', () => {
+  it('refuses a token from another hostname when TURNSTILE_HOSTNAMES is set, and sends nothing', async () => {
+    env = { ...env, TURNSTILE_HOSTNAMES: 'ff14-kanade.jp' } as Env
+    siteverify.mockImplementation(async () => Response.json({ success: true, hostname: 'evil.example' }))
+    const res = await post(valid)
+    expect(res.status).toBe(403)
+    expect(resend).not.toHaveBeenCalled()
+    expect(discord).not.toHaveBeenCalled()
+  })
+
+  it('accepts a token from the configured hostname', async () => {
+    env = { ...env, TURNSTILE_HOSTNAMES: 'ff14-kanade.jp' } as Env
+    siteverify.mockImplementation(async () => Response.json({ success: true, hostname: 'ff14-kanade.jp' }))
+    expect((await post(valid)).status).toBe(200)
+  })
+
+  it('rejects an oversized chunked body with 413 before Turnstile or delivery', async () => {
+    const chunk = new TextEncoder().encode('x'.repeat(8 * 1024))
+    let sent = 0
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) { if (sent++ < 10) c.enqueue(chunk); else c.close() },
+    })
+    const res = await worker.fetch(new Request('https://api.example.com/api/contact', {
+      method: 'POST', body, duplex: 'half', headers: { 'CF-Connecting-IP': '203.0.113.7' },
+    } as RequestInit), env)
+    expect(res.status).toBe(413)
+    expect(siteverify).not.toHaveBeenCalled()
+  })
+})

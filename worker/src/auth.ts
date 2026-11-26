@@ -20,10 +20,10 @@ async function secretsMatch(given: string, expected: string): Promise<boolean> {
 }
 
 /**
- * Gate for every write route. Returns an error Response (429 when the caller's IP
- * is over the rate limit, 401 for a missing or wrong X-API-Key) or null on success.
+ * Returns an error Response (429 when the caller's IP is over the rate limit,
+ * 401 for a missing or wrong X-API-Key) or null when the key equals `expected`.
  */
-export async function requireApiKey(request: Request, env: Env): Promise<Response | null> {
+async function requireKey(request: Request, env: Env, expected: string | undefined): Promise<Response | null> {
   // Count every attempt, not only failures, so a locked-out IP cannot keep
   // testing guesses. The limiter binding is optional so local dev and tests run without it.
   if (env.AUTH_LIMITER) {
@@ -34,17 +34,26 @@ export async function requireApiKey(request: Request, env: Env): Promise<Respons
 
   const key = request.headers.get('X-API-Key')
   // An unset secret must never let an empty or missing header through.
-  if (!env.BOT_API_KEY || !key || !(await secretsMatch(key, env.BOT_API_KEY))) {
+  if (!expected || !key || !(await secretsMatch(key, expected))) {
     return jsonResponse({ error: 'Unauthorized' }, env, 401)
   }
   return null
 }
 
 /**
- * Gate for the Admin UI's PATCH route. There is no separate admin password:
- * the admin signs in on /admin with the same BOT_API_KEY secret the Discord bot
- * uses (set with `npx wrangler secret put BOT_API_KEY`). Kept as its own name so
- * admin auth can move to something else later (e.g. Discord OAuth) without
- * touching the bot routes.
+ * Gate for the Discord bot's routes (create, update and delete events, upload media).
+ * Accepts only BOT_API_KEY (`npx wrangler secret put BOT_API_KEY`).
  */
-export { requireApiKey as requireAdminKey }
+export function requireApiKey(request: Request, env: Env): Promise<Response | null> {
+  return requireKey(request, env, env.BOT_API_KEY)
+}
+
+/**
+ * Gate for the Admin UI (/admin): its key check and its PATCH route. Accepts only
+ * ADMIN_API_KEY (`npx wrangler secret put ADMIN_API_KEY`), never the bot's key, so
+ * either secret can be rotated or revoked without touching the other, and a leak of
+ * one does not hand out the other's powers. Unset means /admin cannot sign in.
+ */
+export function requireAdminKey(request: Request, env: Env): Promise<Response | null> {
+  return requireKey(request, env, env.ADMIN_API_KEY)
+}

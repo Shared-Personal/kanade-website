@@ -114,8 +114,8 @@ export default function Admin() {
       <div className="max-w-sm mx-auto pt-40 px-6">
         <h1 className="font-serif text-2xl font-light mb-2 text-kanade-sand/90">Admin</h1>
         <p className="text-kanade-sand/50 text-sm mb-8">
-          Enter the API key to manage bot-created events. It is the worker's
-          BOT_API_KEY secret, the same key the Discord bot uses.
+          Enter the admin key to manage bot-created events. It is the worker's
+          ADMIN_API_KEY secret (not the Discord bot's key).
         </p>
         <form
           onSubmit={e => { e.preventDefault(); loadEvents(apiKey) }}

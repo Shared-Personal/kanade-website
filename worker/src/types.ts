@@ -6,8 +6,16 @@ export interface RateLimiter {
 export interface Env {
   DB: D1Database
   MEDIA: R2Bucket
+  /** The Discord bot's key: bot routes only. */
   BOT_API_KEY: string
+  /** The Admin UI's key: /api/auth-check and PATCH /api/events/:slug only. */
+  ADMIN_API_KEY?: string
   CORS_ORIGIN: string
+  /**
+   * Comma-separated hostnames a Turnstile token must have been issued on, e.g.
+   * "ff14-kanade.jp". Empty or unset skips the check (local dev with test keys).
+   */
+  TURNSTILE_HOSTNAMES?: string
   /** Optional so local dev and tests work without the binding. */
   AUTH_LIMITER?: RateLimiter
   /** Private Discord channel webhook for contact messages. Optional secret. */

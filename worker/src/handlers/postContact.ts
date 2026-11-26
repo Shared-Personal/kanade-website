@@ -1,9 +1,10 @@
 import type { Env } from '../types'
 import { jsonResponse } from '../cors'
 import { isHoneypotFilled, validateContact } from '../contact/validateContact'
-import { verifyTurnstile } from '../contact/turnstile'
+import { parseHostnames, verifyTurnstile } from '../contact/turnstile'
 import { getContactNotifiers } from '../contact/notifiers'
 import type { ContactMessage } from '../contact/types'
+import { readBodyCapped } from '../readBody'
 
 /** Far above any real form (2000-char message), far below anything abusive. */
 const MAX_BODY_BYTES = 16 * 1024
@@ -33,7 +34,9 @@ export async function handlePostContact(request: Request, env: Env): Promise<Res
 
   let human: boolean
   try {
-    human = await verifyTurnstile(valid.turnstileToken, ip, env.TURNSTILE_SECRET_KEY)
+    human = await verifyTurnstile(
+      valid.turnstileToken, ip, env.TURNSTILE_SECRET_KEY, parseHostnames(env.TURNSTILE_HOSTNAMES),
+    )
   } catch (err) {
     console.error('[contact] Turnstile check failed:', err instanceof Error ? err.message : err)
     return jsonResponse({ error: 'Could not send' }, env, 502)
@@ -50,10 +53,8 @@ const TOO_LARGE = Symbol('too large')
 const INVALID = Symbol('invalid')
 
 async function readJson(request: Request): Promise<unknown> {
-  const declared = Number(request.headers.get('Content-Length') ?? 0)
-  if (declared > MAX_BODY_BYTES) return TOO_LARGE
-  const body = await request.arrayBuffer()
-  if (body.byteLength > MAX_BODY_BYTES) return TOO_LARGE
+  const body = await readBodyCapped(request, MAX_BODY_BYTES)
+  if (body === null) return TOO_LARGE
   try {
     return JSON.parse(new TextDecoder().decode(body))
   } catch {

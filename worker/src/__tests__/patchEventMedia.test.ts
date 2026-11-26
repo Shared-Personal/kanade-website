@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { handlePatchEvent } from '../handlers/patchEvent'
-import { fakeDb, fakeMediaEnv, authedRequest, ownMediaKey, ownMediaUrl } from './fakes'
+import { fakeDb, fakeMediaEnv, adminRequest, ownMediaKey, ownMediaUrl } from './fakes'
 
 const OLD_BANNER = ownMediaUrl('11111111')
 const NEW_BANNER = ownMediaUrl('22222222')
@@ -14,7 +14,7 @@ const row = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 
-const patch = (body: object) => authedRequest('/api/events/ev', {
+const patch = (body: object) => adminRequest('/api/events/ev', {
   method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 })
 

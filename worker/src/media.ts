@@ -2,6 +2,7 @@ import type { Env } from './types'
 import { requireApiKey } from './auth'
 import { jsonResponse, notFound } from './cors'
 import { safeDecode } from './safeDecode'
+import { readBodyCapped } from './readBody'
 
 export const MAX_MEDIA_BYTES = 10 * 1024 * 1024
 
@@ -66,22 +67,12 @@ export async function handlePostMedia(request: Request, env: Env): Promise<Respo
     return jsonResponse({ error: 'Content-Type must be image/jpeg, image/png or image/webp' }, env, 415)
   }
 
-  // Size is checked twice on purpose. The Content-Length check rejects an
-  // honest oversized upload before reading it. A chunked upload has no
-  // Content-Length, so its body is read in full and measured afterwards; that
-  // read is bounded by the Workers request-size limit, and only callers with
-  // BOT_API_KEY get this far.
-  const declared = Number(request.headers.get('Content-Length') ?? '0')
-  if (declared > MAX_MEDIA_BYTES) {
-    return jsonResponse({ error: 'Image too large (max 10 MB)' }, env, 413)
-  }
-
-  const body = await request.arrayBuffer()
+  // Stops reading as soon as the body passes the cap, whether or not the
+  // upload declared a Content-Length.
+  const body = await readBodyCapped(request, MAX_MEDIA_BYTES)
+  if (body === null) return jsonResponse({ error: 'Image too large (max 10 MB)' }, env, 413)
   if (body.byteLength === 0) return jsonResponse({ error: 'Empty body' }, env, 400)
-  if (body.byteLength > MAX_MEDIA_BYTES) {
-    return jsonResponse({ error: 'Image too large (max 10 MB)' }, env, 413)
-  }
-  if (!matchesSignature(new Uint8Array(body, 0, Math.min(body.byteLength, 12)), ext)) {
+  if (!matchesSignature(body.subarray(0, 12), ext)) {
     return jsonResponse({ error: 'File content does not match its Content-Type' }, env, 415)
   }
 

@@ -79,6 +79,7 @@ export function fakeEnv(db = fakeDb(), media = fakeR2()) {
     DB: db,
     MEDIA: media,
     BOT_API_KEY: 'test-secret',
+    ADMIN_API_KEY: 'admin-secret',
     CORS_ORIGIN: 'https://example.com',
   } as unknown as Env
   return { env, db, media }
@@ -99,8 +100,18 @@ export const ownMediaUrl = (id: string, ext = 'jpg') =>
 export const ownMediaKey = (id: string, ext = 'jpg') =>
   `events/${id}-e89b-12d3-a456-426614174000.${ext}`
 
-export function authedRequest(path: string, init: RequestInit = {}): Request {
+function requestWithKey(key: string, path: string, init: RequestInit): Request {
   const headers = new Headers(init.headers)
-  headers.set('X-API-Key', 'test-secret')
+  headers.set('X-API-Key', key)
   return new Request(`${API_ORIGIN}${path}`, { ...init, headers })
+}
+
+/** A request carrying the bot's key (fakeEnv's BOT_API_KEY). */
+export function authedRequest(path: string, init: RequestInit = {}): Request {
+  return requestWithKey('test-secret', path, init)
+}
+
+/** A request carrying the Admin UI's key (fakeEnv's ADMIN_API_KEY). */
+export function adminRequest(path: string, init: RequestInit = {}): Request {
+  return requestWithKey('admin-secret', path, init)
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import worker from '../index'
-import { fakeDb, fakeEnv, fakeR2, authedRequest, API_ORIGIN } from './fakes'
+import { fakeDb, fakeEnv, fakeR2, authedRequest, adminRequest, API_ORIGIN } from './fakes'
 
 describe('router', () => {
   it('rejects malformed Discord refs with 400', async () => {
@@ -121,5 +121,29 @@ describe('site rebuild scheduling', () => {
     const { env } = fakeEnv(existingEvent())
     const res = await worker.fetch(authedRequest(DELETE_PATH, { method: 'DELETE' }), env)
     expect(res.status).toBe(200)
+  })
+})
+
+describe('key separation at the routes', () => {
+  it('auth-check accepts the admin key and refuses the bot key', async () => {
+    const { env } = fakeEnv()
+    expect((await worker.fetch(adminRequest('/api/auth-check'), env)).status).toBe(200)
+    expect((await worker.fetch(authedRequest('/api/auth-check'), env)).status).toBe(401)
+  })
+
+  it('the admin key cannot create, delete or upload', async () => {
+    const { env } = fakeEnv()
+    const attempts = [
+      adminRequest('/api/events', { method: 'POST', body: '{}' }),
+      adminRequest('/api/events/by-discord/1', { method: 'DELETE' }),
+      adminRequest('/api/media', { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: 'x' }),
+    ]
+    for (const req of attempts) expect((await worker.fetch(req, env)).status).toBe(401)
+  })
+
+  it('the bot key cannot use the admin PATCH route', async () => {
+    const { env } = fakeEnv()
+    const req = authedRequest('/api/events/some-slug', { method: 'PATCH', body: '{"venue":"x"}' })
+    expect((await worker.fetch(req, env)).status).toBe(401)
   })
 })

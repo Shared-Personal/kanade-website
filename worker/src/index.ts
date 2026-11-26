@@ -7,7 +7,7 @@ import { handlePostContact } from './handlers/postContact'
 import { handlePatchByDiscord, handleDeleteByDiscord } from './handlers/botEventByDiscord'
 import { handlePostMedia, handleGetMedia, MEDIA_KEY_RE } from './media'
 import { handleOptions, jsonResponse, notFound } from './cors'
-import { requireApiKey } from './auth'
+import { requireAdminKey } from './auth'
 import { isValidDiscordRef } from './discordRef'
 import { safeDecode } from './safeDecode'
 import { isEventWrite, triggerSiteRebuild } from './rebuild'
@@ -19,10 +19,10 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (method === 'OPTIONS') return handleOptions(env)
 
-  // Lets the Admin UI verify a key before unlocking, without exposing any data.
+  // Lets the Admin UI verify its key before unlocking, without exposing any data.
   if (path === '/api/auth-check') {
     if (method !== 'GET') return jsonResponse({ error: 'Method not allowed' }, env, 405)
-    return (await requireApiKey(request, env)) ?? jsonResponse({ ok: true }, env)
+    return (await requireAdminKey(request, env)) ?? jsonResponse({ ok: true }, env)
   }
 
   // Public: anyone may send a message. Guarded by rate limit, honeypot and Turnstile.

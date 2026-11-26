@@ -22,13 +22,29 @@ describe('discordPayload', () => {
   it('puts the topic in the title and the message in the description', () => {
     const embed = discordPayload(msg).embeds[0]
     expect(embed.title).toBe('Fan Message')
-    expect(embed.description).toBe('Hello @everyone!')
+    expect(embed.description).toBe('```\nHello @everyone!\n```')
+  })
+
+  it('shows markdown links as plain text so staff cannot be phished', () => {
+    const embed = discordPayload({ ...msg, message: '[Verify](https://evil.example) **now**' }).embeds[0]
+    expect(embed.description).toBe('```\n[Verify](https://evil.example) **now**\n```')
+  })
+
+  it('cannot break out of the code block with backticks', () => {
+    const embed = discordPayload({ ...msg, message: 'a ```\n[x](https://evil.example)\n``` b' }).embeds[0]
+    expect(embed.description.slice(4, -4)).not.toContain('`')
+    expect(embed.description.startsWith('```\n') && embed.description.endsWith('\n```')).toBe(true)
+  })
+
+  it('code-formats the email too, which may itself contain a markdown link', () => {
+    const email = '[x](https://evil.example)@x.io`'
+    expect(discordPayload({ ...msg, email }).embeds[0].fields[1].value).toBe('`[x](https://evil.example)@x.ioˋ`')
   })
 
   it('lists character, email and reply preference as fields', () => {
     expect(discordPayload(msg).embeds[0].fields).toEqual([
       { name: 'Character', value: 'Kanade Hoshino @ Chocobo', inline: true },
-      { name: 'Email', value: 'a@b.jp', inline: true },
+      { name: 'Email', value: '`a@b.jp`', inline: true },
       { name: 'Reply wanted', value: 'Yes', inline: true },
     ])
   })

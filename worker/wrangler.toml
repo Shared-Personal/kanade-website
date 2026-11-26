@@ -13,6 +13,15 @@ database_id = "63193955-12fb-430d-a4f3-c90f2b4a3cf4"
 # reaches the API through its own /api proxy (functions/api/[[path]].ts), which is
 # same-origin and needs no CORS; this only matters for direct cross-origin calls.
 CORS_ORIGIN = "https://ff14-kanade.jp"
+# Hostnames a contact-form Turnstile token must have been solved on (comma-separated).
+# Add any other domain the Contact page is served from. Empty skips the check, which
+# worker/.dev.vars does for local dev (Cloudflare's test keys report "example.com").
+TURNSTILE_HOSTNAMES = "ff14-kanade.jp"
+
+# API keys (secrets: npx wrangler secret put <NAME>). Each works only on its own routes.
+#   BOT_API_KEY    the Discord bot: create/update/delete events, upload media
+#   ADMIN_API_KEY  the /admin page: sign-in check and PATCH /api/events/:slug
+# Make each a long random value, e.g. `openssl rand -base64 32`. Never reuse one for the other.
 
 [[r2_buckets]]
 binding = "MEDIA"

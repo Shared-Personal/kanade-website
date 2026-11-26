@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
-import { requireApiKey } from '../auth'
+import { requireAdminKey, requireApiKey } from '../auth'
 import type { Env } from '../types'
 
 const env = {
   BOT_API_KEY: 'test-secret',
+  ADMIN_API_KEY: 'admin-secret',
   CORS_ORIGIN: 'https://example.com',
   DB: null,
 } as unknown as Env
@@ -46,5 +47,24 @@ describe('requireApiKey', () => {
     const limit = vi.fn().mockResolvedValue({ success: true })
     const allowed = { ...env, AUTH_LIMITER: { limit } } as Env
     expect(await requireApiKey(request('test-secret'), allowed)).toBeNull()
+  })
+})
+
+describe('requireAdminKey', () => {
+  it('accepts only the admin key', async () => {
+    expect(await requireAdminKey(request('admin-secret'), env)).toBeNull()
+    expect((await requireAdminKey(request('test-secret'), env))?.status).toBe(401)
+  })
+
+  it('locks /admin when ADMIN_API_KEY is not set, even for the bot key', async () => {
+    const unset = { ...env, ADMIN_API_KEY: undefined } as Env
+    expect((await requireAdminKey(request('test-secret'), unset))?.status).toBe(401)
+    expect((await requireAdminKey(request(''), unset))?.status).toBe(401)
+  })
+})
+
+describe('key separation', () => {
+  it('never accepts the admin key on bot routes', async () => {
+    expect((await requireApiKey(request('admin-secret'), env))?.status).toBe(401)
   })
 })

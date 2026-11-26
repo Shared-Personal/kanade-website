@@ -3,7 +3,7 @@ import { validateEnrich, handlePatchEvent } from '../handlers/patchEvent'
 import { validateBotCreate } from '../validateBotPayload'
 import { buildBotPatch } from '../handlers/botEventByDiscord'
 import { LIMITS } from '../validateFields'
-import { fakeDb, fakeEnv, authedRequest } from './fakes'
+import { fakeDb, fakeEnv, adminRequest } from './fakes'
 
 describe('validateEnrich', () => {
   it('accepts a full, well-typed payload', () => {
@@ -57,7 +57,7 @@ describe('handlePatchEvent validation', () => {
   it('returns 400 (not 500) for a non-array screenshots field, without touching the DB', async () => {
     const db = fakeDb()
     const { env } = fakeEnv(db)
-    const req = authedRequest('/api/events/x', {
+    const req = adminRequest('/api/events/x', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ screenshots: 'nope' }),
