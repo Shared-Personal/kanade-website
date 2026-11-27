@@ -1,0 +1,129 @@
+- generic [ref=f5e4]:
+  - generic [aria-hidden]:
+    - generic: ♭
+    - generic: ♪
+    - generic: ♪
+    - generic: ♫
+    - generic: ♪
+    - generic: ♬
+    - generic: 𝄞
+    - generic: ♩
+    - generic: ♮
+    - generic: ♮
+    - generic: 𝄞
+    - generic: ♮
+    - generic: ♩
+    - generic: 𝅗𝅥
+    - generic: 𝄞
+    - generic: 𝄞
+    - generic: ♩
+    - generic: ♬
+    - generic: ♭
+    - generic: ♫
+    - generic: ♩
+    - generic: ♩
+    - generic: ♬
+    - generic: ♪
+    - generic: ♪
+    - generic: 𝅗𝅥
+    - generic: ♭
+    - generic: ♬
+  - generic [ref=f5e24]:
+    - link "Skip to main content" [ref=f5e25] [cursor=pointer]:
+      - /url: "#main-content"
+    - banner [ref=f5e26]:
+      - navigation [ref=f5e27]:
+        - link [ref=f5e28] [cursor=pointer]:
+          - /url: /
+          - img "KANADE logo" [ref=f5e29]
+          - img "KANADE" [ref=f5e30]
+        - list [ref=f5e31]:
+          - listitem [ref=f5e32]:
+            - link "ホーム" [ref=f5e33] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=f5e34]:
+            - link "イベント" [ref=f5e35] [cursor=pointer]:
+              - /url: /events
+          - listitem [ref=f5e36]:
+            - link "メンバー" [ref=f5e37] [cursor=pointer]:
+              - /url: /members
+          - listitem [ref=f5e38]:
+            - link "ギャラリー" [ref=f5e39] [cursor=pointer]:
+              - /url: /gallery
+          - listitem [ref=f5e40]:
+            - link "お問い合わせ" [ref=f5e41] [cursor=pointer]:
+              - /url: /contact
+        - generic [ref=f5e42]:
+          - button "言語切り替え / Toggle language" [ref=f5e43] [cursor=pointer]: EN
+          - generic [ref=f5e45]:
+            - generic [ref=f5e50]: 死の大地 "A Land Long Dead" ~永久焦土 The・Burn~クワイアVer
+            - generic [ref=f5e51]: by Mirka Flory
+            - button "Previous track" [ref=f5e52] [cursor=pointer]
+            - button "Play" [ref=f5e55] [cursor=pointer]
+            - button "Next track" [ref=f5e58] [cursor=pointer]
+            - slider "Seek" [ref=f5e61] [cursor=pointer]: "0"
+            - button "Mute" [ref=f5e63] [cursor=pointer]
+    - main [ref=f5e68]:
+      - generic [ref=f5e69]:
+        - img "ハウジングツアー 〜ユーザーイベントの街「エオフェスタウン」〜" [ref=f5e70]
+        - button "戻る" [ref=f5e72] [cursor=pointer]
+        - generic [ref=f5e75]: 開催予定
+      - generic [ref=f5e79]:
+        - generic [ref=f5e82]:
+          - generic [ref=f5e84]:
+            - paragraph [ref=f5e85]: "28"
+            - paragraph [ref=f5e86]: 11月
+            - paragraph [ref=f5e87]: "2026"
+          - generic [ref=f5e88]:
+            - heading "ハウジングツアー 〜ユーザーイベントの街「エオフェスタウン」〜" [level=1] [ref=f5e89]
+            - generic [ref=f5e90]:
+              - generic [ref=f5e91]: 21:00〜23:20 JST
+              - generic [ref=f5e95]: ゴブレットビュート 15区 表 ブリミングハート広場
+              - generic [ref=f5e99]: Materia DC — Bismarck
+            - generic [ref=f5e103]:
+              - generic [ref=f5e104]: Housing Tour
+              - generic [ref=f5e108]: Community
+              - generic [ref=f5e112]: Materia
+              - generic [ref=f5e116]: ハウジングツアー
+            - link "Xで見る" [ref=f5e121] [cursor=pointer]:
+              - /url: https://x.com/MShikhu/status/2126149029885026513
+        - generic [ref=f5e125]:
+          - generic [ref=f5e126]:
+            - heading "イベント詳細" [level=2] [ref=f5e127]
+            - generic [ref=f5e128]: 街全体がユーザーイベントの街『エオフェスタウン』を巡るハウジングツアーを開催します！✨ こだわりが詰まった素敵な街並みや内装を一緒に楽しみませんか？ 【開催日時】 2026年11月28日（土）21:00〜23:20頃 【会場】 Materia DC Bismarck ゴブレットビュート 15区 表 ブリミングハート広場
+          - generic [ref=f5e129]:
+            - heading "ポスター・バナー" [level=2] [ref=f5e130]
+            - generic [ref=f5e131]:
+              - button [ref=f5e132]:
+                - img "Image 1" [ref=f5e133]
+              - button [ref=f5e135]:
+                - img "Image 2" [ref=f5e136]
+          - generic [ref=f5e138]:
+            - heading "出演メンバー" [level=2] [ref=f5e139]
+            - link "Miya Shikhu SubRepresentative Housing Performer" [ref=f5e146] [cursor=pointer]:
+              - /url: /members#member-2
+              - paragraph [ref=f5e147]: Miya Shikhu
+              - generic [ref=f5e148]:
+                - generic [ref=f5e149]: SubRepresentative
+                - generic [ref=f5e150]: Housing
+                - generic [ref=f5e151]: Performer
+    - contentinfo [ref=f5e152]:
+      - generic [ref=f5e153]:
+        - generic [ref=f5e154]:
+          - img "KANADE" [ref=f5e155]
+          - paragraph [ref=f5e156]: パフォーミンググループ・ファイナルファンタジーXIV
+        - navigation [ref=f5e157]:
+          - link "ホーム" [ref=f5e158] [cursor=pointer]:
+            - /url: /
+          - link "イベント" [ref=f5e159] [cursor=pointer]:
+            - /url: /events
+          - link "メンバー" [ref=f5e160] [cursor=pointer]:
+            - /url: /members
+          - link "ギャラリー" [ref=f5e161] [cursor=pointer]:
+            - /url: /gallery
+          - link "お問い合わせ" [ref=f5e162] [cursor=pointer]:
+            - /url: /contact
+        - link "KANADEをX/Twitterでフォロー" [ref=f5e164] [cursor=pointer]:
+          - /url: https://x.com/FF14_Kanade2020
+      - paragraph [ref=f5e167]: © 2020–2026 KANADE Performing Group. 全著作権所有。
+      - paragraph [ref=f5e168]: デザイン：kentaru mupuru
