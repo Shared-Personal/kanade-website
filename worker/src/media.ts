@@ -91,5 +91,9 @@ export async function handleGetMedia(key: string, env: Env): Promise<Response> {
   headers.set('Content-Type', object.httpMetadata?.contentType ?? 'application/octet-stream')
   headers.set('Cache-Control', 'public, max-age=31536000, immutable')
   headers.set('X-Content-Type-Options', 'nosniff')
+  // If a browser ever opens this URL as a document, nothing in it may run or load.
+  headers.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; sandbox")
+  // The site (another origin) and link previews embed these images.
+  headers.set('Cross-Origin-Resource-Policy', 'cross-origin')
   return new Response(object.body, { headers })
 }

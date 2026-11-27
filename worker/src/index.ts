@@ -72,6 +72,12 @@ async function route(request: Request, env: Env): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+    // HEAD is GET without the body (link checkers and uptime monitors use it).
+    // Routes without a GET still answer 405, since GET isn't allowed there either.
+    if (request.method === 'HEAD') {
+      const res = await this.fetch(new Request(request, { method: 'GET' }), env, ctx)
+      return new Response(null, res)
+    }
     let response: Response
     try {
       response = await route(request, env)

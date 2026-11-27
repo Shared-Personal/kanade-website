@@ -118,4 +118,13 @@ describe('handleGetMedia', () => {
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
     expect(await res.text()).toBe('IMG')
   })
+
+  it('locks the image down so it can never run as a page, while other sites may still embed it', async () => {
+    const media = fakeR2()
+    media.get.mockResolvedValueOnce({ body: 'IMG', httpMetadata: { contentType: 'image/png' } })
+    const { env } = fakeEnv(undefined, media)
+    const res = await handleGetMedia(KEY, env)
+    expect(res.headers.get('Content-Security-Policy')).toBe("default-src 'none'; frame-ancestors 'none'; sandbox")
+    expect(res.headers.get('Cross-Origin-Resource-Policy')).toBe('cross-origin')
+  })
 })

@@ -46,6 +46,33 @@ describe('router', () => {
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
   })
 
+  it('answers HEAD like GET, with the same status and headers but no body', async () => {
+    const { env } = fakeEnv(fakeDb())
+    const res = await worker.fetch(new Request(`${API_ORIGIN}/api/events`, { method: 'HEAD' }), env)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Type')).toBe('application/json')
+    expect(await res.text()).toBe('')
+  })
+
+  it('answers HEAD on /media/ like GET', async () => {
+    const media = fakeR2()
+    media.get.mockResolvedValueOnce({ body: 'IMG', httpMetadata: { contentType: 'image/png' } })
+    const { env } = fakeEnv(undefined, media)
+    const res = await worker.fetch(
+      new Request(`${API_ORIGIN}/media/events/123e4567-e89b-12d3-a456-426614174000.png`, { method: 'HEAD' }),
+      env,
+    )
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Type')).toBe('image/png')
+    expect(await res.text()).toBe('')
+  })
+
+  it('still rejects HEAD on routes that have no GET', async () => {
+    const { env } = fakeEnv()
+    const res = await worker.fetch(new Request(`${API_ORIGIN}/api/contact`, { method: 'HEAD' }), env)
+    expect(res.status).toBe(405)
+  })
+
   it('decodes percent-encoded slugs before looking them up', async () => {
     const db = fakeDb([null])
     const { env } = fakeEnv(db)
