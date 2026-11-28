@@ -240,6 +240,8 @@ export default function Members() {
     Representative:    t('団長',         'Representative'),
     SubRepresentative: t('副団長',       'Sub-Rep'),
     Staff:             t('スタッフ',     'Staff'),
+    PR:                'PR',
+    Tech:              t('技術',         'Tech'),
   }), [t])
 
   const roleCounts = useMemo(() =>

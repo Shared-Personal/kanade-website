@@ -1,4 +1,4 @@
-export type MemberRole = 'Performer' | 'Housing' | 'Manager' | 'MC' | 'Streamer' | 'Representative' | 'SubRepresentative' | 'Staff'
+export type MemberRole = 'Performer' | 'Housing' | 'Manager' | 'MC' | 'Streamer' | 'Representative' | 'SubRepresentative' | 'Staff' | 'PR' | 'Tech'
 
 export interface Member {
   id: number
@@ -103,6 +103,18 @@ export const members: Member[] = [
     bio: 'A dependable presence supporting KANADE behind the scenes, helping every event come together smoothly.',
     bioJa: '舞台裏からKANADEを支える頼れる存在。すべての公演が円滑に進むよう力を尽くす。',
     color: 'from-kanade-sand/20 to-kanade-mist/20',
+  },
+  {
+    id: 24,
+    name: 'Kentaru Mupuru',
+    nameJa: 'ケンタル・ムプル',
+    roles: ['Staff', 'PR', 'Tech'],
+    job: 'Developer',
+    twitterHandle: 'KMupuru',
+    world: 'Tonberry',
+    bio: 'The builder behind KANADE\'s digital side. Kentaru designs and runs this website, writes the group\'s software and Discord bots, and handles the background work that keeps everything online, while also spreading the word about KANADE as PR.',
+    bioJa: 'KANADEのデジタル面を支える裏方。公式サイトの制作・運営、ソフトウェアやDiscordボットの開発など、技術まわり全般を担当。PRとしてKANADEの魅力発信にも携わる。',
+    color: 'from-kanade-mist/20 to-kanade-lilac/20',
   },
   // Housing
   {
@@ -318,4 +330,6 @@ export const roleColors = {
   Representative:    'text-kanade-gold border-kanade-gold/60 bg-kanade-gold/15',
   SubRepresentative: 'text-kanade-rose border-kanade-rose/50 bg-kanade-rose/10',
   Staff:             'text-kanade-sand border-kanade-sand/40 bg-kanade-sand/10',
+  PR:                'text-kanade-lilac border-kanade-lilac/40 bg-kanade-lilac/10',
+  Tech:              'text-kanade-cream border-kanade-cream/40 bg-kanade-cream/10',
 } satisfies Record<MemberRole, string>
