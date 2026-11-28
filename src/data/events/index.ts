@@ -14,6 +14,7 @@ import { kanadeShurei } from './2026-10-03-kanade-shurei'
 import { emsKanadeCollab } from './2026-10-17-ems-kanade-collab'
 import { masinBirthday2026 } from './2026-11-14-masin-birthday'
 import { eofestaTownHousingTour } from './2026-11-28-eofesta-town-housing-tour'
+import { sayaKanadeJointPlay } from './2026-12-01-saya-kanade-joint-play'
 
 export const events = [
   kanadeLive2026,
@@ -29,6 +30,7 @@ export const events = [
   emsKanadeCollab,
   masinBirthday2026,
   eofestaTownHousingTour,
+  sayaKanadeJointPlay,
 ]
 
 export function getEventBySlug(slug: string) {
