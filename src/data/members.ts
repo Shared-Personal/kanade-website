@@ -76,6 +76,9 @@ export const members: Member[] = [
     bio: 'Mirka is equally at home commanding the mic between acts or dazzling the crowd with a performance. Her wit and warmth tie every show together.',
     bioJa: 'MCとパフォーマーを兼任。軽妙なトークとステージでの輝きで、公演全体を華やかに彩る。',
     color: 'from-kanade-mist/20 to-kanade-lavender/20',
+    image: 'media/members/Mirka Flory/Mirka Flory.webp',
+    imagePosition: '48% 55%',
+    imageZoom: 1.1,
   },
   // Staff
   {
