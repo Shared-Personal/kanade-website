@@ -66,8 +66,8 @@ function PageHeader() {
         <div className="section-divider" />
         <p className="text-kanade-sand/70 max-w-xl mx-auto text-sm leading-relaxed">
           {t(
-            'KANADEは15名の仲間で構成されています。ステージパフォーマーやバード奏者から、ハウジングアーティスト、MC、マネージャー、ストリーマーまで多彩なメンバーが揃っています。',
-            'KANADE is made up of 15 dedicated individuals — from stage performers and Bards to housing artists, MCs, managers, and streamers.'
+            `KANADEは${members.length}名の仲間で構成されています。ステージパフォーマーやバード奏者から、ハウジングアーティスト、MC、マネージャー、ストリーマーまで多彩なメンバーが揃っています。`,
+            `KANADE is made up of ${members.length} dedicated individuals — from stage performers and Bards to housing artists, MCs, managers, and streamers.`
           )}
         </p>
       </div>
