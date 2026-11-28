@@ -52,6 +52,11 @@ export default function Footer() {
         © 2020–{new Date().getFullYear()} KANADE Performing Group.{' '}
         {t('全著作権所有。', 'All rights reserved.')}
       </p>
+      {/* Required by the FINAL FANTASY XIV Materials Usage Policy: one notice per page,
+          fixed wording, on a single line. The footer renders on every page. */}
+      <p className="text-center text-kanade-sand/25 text-xs mt-1 tracking-widest whitespace-nowrap">
+        © SQUARE ENIX
+      </p>
       <p className="text-center text-kanade-sand/20 text-xs mt-1 tracking-widest">
         {t('デザイン：kentaru mupuru', 'Designed by kentaru mupuru')}
       </p>
