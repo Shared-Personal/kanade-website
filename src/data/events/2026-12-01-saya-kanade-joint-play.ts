@@ -27,7 +27,7 @@ Materia DC Bismarck
   twitterLink: 'https://x.com/FF14_Kanade2020/status/2125061858113777862',
   tags: ['Play', 'Live', 'Collaboration', 'Anniversary', 'Materia', '劇団彩'],
   bannerImage: 'media/events/12.1.2026-saya-kanade-joint-play/poster.webp',
-  bannerPosition: '50% 20%',
+  bannerPosition: '50% 8%',
   posterImage: 'media/events/12.1.2026-saya-kanade-joint-play/poster.webp',
   screenshots: [],
 }
