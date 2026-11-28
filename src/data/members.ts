@@ -23,7 +23,6 @@ export const members: Member[] = [
   // Leadership & top billing
   {
     id: 1,
-  
     name: 'Shia Crawford',
     nameJa: 'シア・クロフォード',
     roles: ['Representative', 'Manager', 'MC'],
