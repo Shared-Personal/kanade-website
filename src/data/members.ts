@@ -226,6 +226,9 @@ export const members: Member[] = [
     bio: 'Sharp, dynamic, and always surprising — The MaSin brings an electrifying edge to the stage that keeps audiences on their feet.',
     bioJa: 'シャープでダイナミック、常に予想を超えるパフォーマンスで観客を興奮させる。',
     color: 'from-kanade-deep/40 to-kanade-rose/20',
+    image: 'media/members/The MaSin/The MaSin.webp',
+    imagePosition: '52% 30%',
+    imageZoom: 1.2,
   },
   {
     id: 16,
