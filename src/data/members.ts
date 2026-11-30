@@ -92,6 +92,9 @@ export const members: Member[] = [
     bio: 'The steady hand behind the scenes. Willens keeps KANADE running smoothly, coordinating events, schedules, and partnerships with calm efficiency.',
     bioJa: '舞台裏の要。イベント調整からスケジュール管理まで、KANADEの活動を支える冷静な司令塔。',
     color: 'from-kanade-deep/50 to-kanade-gold/20',
+    image: 'media/members/Willens Loire/Willens Loire.webp',
+    imagePosition: '40% 70%',
+    imageZoom: 1.25,
   },
   {
     id: 23,
