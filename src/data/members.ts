@@ -33,7 +33,7 @@ export const members: Member[] = [
     bioJa: 'KANADEの創設者であり団長。確かなビジョンと情熱で仲間を束ね、すべての舞台に全力を注ぐ。',
     color: 'from-kanade-rose/30 to-kanade-gold/20',
     link: '/',
-    image: 'media/members/Shia Crawford/42945930-2513-479B-AA10-D7CECD536815.jfif.webp',
+    image: 'media/members/Shia Crawford/Shia Crawford red flowers.webp',
     imagePosition: '59% 16%',
     imageZoom: 3,
   },
@@ -243,6 +243,8 @@ export const members: Member[] = [
     bio: 'A bright and lively performer whose energy lifts every stage she steps onto.',
     bioJa: '明るく快活なパフォーマー。その元気で舞台を一層華やかにする。',
     color: 'from-kanade-blush/20 to-kanade-gold/15',
+    image: 'media/members/Homucifer Re/Homucifer Re.webp',
+    imagePosition: '50% 23%',
   },
   {
     id: 17,
