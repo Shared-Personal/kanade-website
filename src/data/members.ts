@@ -186,6 +186,8 @@ export const members: Member[] = [
     bio: 'Rate brings an infectious joy to every stage. Their expressive performances light up the audience and keep the energy soaring.',
     bioJa: '舞台に喜びをもたらすパフォーマー。表情豊かな演技で観客を魅了する。',
     color: 'from-kanade-blush/20 to-kanade-mist/20',
+    image: 'media/members/Rate Pino/Rate Pino.webp',
+    imagePosition: '50% 30%',
   },
   // Performers
   {
