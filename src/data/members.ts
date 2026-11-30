@@ -169,6 +169,8 @@ export const members: Member[] = [
     bio: 'Swift as the wind, Fujin sweeps across the stage with dynamic, captivating movement.',
     bioJa: '風のように軽やかに舞台を駆け、ダイナミックな動きで観客を魅了する。',
     color: 'from-kanade-mist/20 to-kanade-cream/10',
+    image: 'media/members/Fu-Jin/Fu-Jin.webp',
+    imagePosition: '50% 24%',
   },
   {
     id: 3,
