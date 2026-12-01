@@ -11,3 +11,6 @@ worker/node_modules/
 
 # graphify knowledge graph output (regenerate with /graphify)
 graphify-out/
+
+# Playwright MCP page snapshots from browser-testing sessions
+.playwright-mcp/

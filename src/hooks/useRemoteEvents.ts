@@ -22,11 +22,6 @@ function getRemoteEvents(): Promise<Event[]> {
   return eventsPromise
 }
 
-/** Test-only escape hatch. */
-export function clearRemoteEventsCache() {
-  eventsPromise = null
-}
-
 export function useRemoteEvents(): RemoteEventsState {
   const [state, setState] = useState<RemoteEventsState>({ status: 'loading' })
 
