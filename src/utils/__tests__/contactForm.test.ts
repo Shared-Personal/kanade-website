@@ -33,9 +33,10 @@ describe('validateContactForm', () => {
     expect(validateContactForm({ ...valid, characterName: 'Kanadekanade Hoshinoho' }).characterName).toBe('invalid')
   })
 
-  it('wants the world name in English letters, as the worker does', () => {
-    expect(validateContactForm({ ...valid, world: 'チョコボ' }).world).toBe('invalid')
+  it('takes the world name in English or Japanese, as the worker does', () => {
+    expect(validateContactForm({ ...valid, world: 'チョコボ' }).world).toBeUndefined()
     expect(validateContactForm({ ...valid, world: 'Mana Titan' }).world).toBe('invalid')
+    expect(validateContactForm({ ...valid, world: 'Choco<b>' }).world).toBe('invalid')
     expect(validateContactForm({ ...valid, world: ' Chocobo ' }).world).toBeUndefined()
   })
 

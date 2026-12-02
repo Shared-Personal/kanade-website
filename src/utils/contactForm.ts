@@ -33,8 +33,8 @@ export const CHARACTER_NAME_MAX = 21
 /** Two Latin-letter words; apostrophes and hyphens allowed (e.g. "Y'shtola Rhul"). */
 const CHARACTER_NAME_RE = /^[A-Za-z][A-Za-z'-]* [A-Za-z][A-Za-z'-]*$/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-/** World names in English letters, as the worker requires (e.g. "Chocobo", not "チョコボ"). */
-const WORLD_RE = /^[A-Za-z]{1,20}$/
+/** Letters only, in any script: "Chocobo" or "チョコボ". No spaces, digits or symbols. */
+const WORLD_RE = /^\p{L}{1,20}$/u
 
 /** Collapses runs of spaces so "  Kanade   Hoshino " reads as "Kanade Hoshino". */
 export function normalizeCharacterName(name: string): string {

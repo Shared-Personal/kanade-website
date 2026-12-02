@@ -38,7 +38,14 @@ describe('validateContact', () => {
     expect(validateContact({ ...valid, characterName: 'Kanade\r\nBcc: x' })).toBeNull()
   })
 
+  it('accepts a world name written in Japanese', () => {
+    expect(validateContact({ ...valid, world: 'チョコボ' })?.message.world).toBe('チョコボ')
+    expect(validateContact({ ...valid, world: 'マンドラゴラ' })).not.toBeNull()
+  })
+
   it('wants a world made of letters only', () => {
+    expect(validateContact({ ...valid, world: 'チョコ ボ' })).toBeNull()
+    expect(validateContact({ ...valid, world: '[link](https://x.y)' })).toBeNull()
     expect(validateContact({ ...valid, world: '' })).toBeNull()
     expect(validateContact({ ...valid, world: 'Choco bo' })).toBeNull()
     expect(validateContact({ ...valid, world: 'A'.repeat(21) })).toBeNull()

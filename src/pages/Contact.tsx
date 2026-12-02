@@ -101,7 +101,7 @@ function useErrorText() {
           : t('キャラクター名は必須です', 'Character name is required')
       case 'world':
         return error === 'invalid'
-          ? t('ワールド名を半角英字で入力してください（例: Chocobo）', 'Enter the world name in English letters (e.g. Chocobo)')
+          ? t('ワールド名をスペースや記号なしで入力してください（例: チョコボ / Chocobo）', 'Enter the world name without spaces or symbols (e.g. Chocobo / チョコボ)')
           : t('ワールド名は必須です', 'World is required')
       case 'subject': return t('件名は必須です', 'Subject is required')
       case 'message': return t('メッセージは必須です', 'Message is required')

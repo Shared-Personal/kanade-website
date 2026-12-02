@@ -18,7 +18,8 @@ const MESSAGE_MAX = 2000
 const TOKEN_MAX = 2048
 
 const CHARACTER_NAME_RE = /^[A-Za-z][A-Za-z'-]* [A-Za-z][A-Za-z'-]*$/
-const WORLD_RE = /^[A-Za-z]{1,20}$/
+/** Letters only, in any script: "Chocobo" or "チョコボ". No spaces, digits or symbols. */
+const WORLD_RE = /^\p{L}{1,20}$/u
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export interface ValidContact {
