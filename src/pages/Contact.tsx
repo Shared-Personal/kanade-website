@@ -97,9 +97,12 @@ function useErrorText() {
     switch (field) {
       case 'characterName':
         return error === 'invalid'
-          ? t('姓と名をスペースで区切って入力してください（例: Kanade Hoshino）', 'Enter first and last name with a space between (e.g. Kanade Hoshino)')
+          ? t('姓と名を半角英字・スペース区切り、21文字以内で入力してください（例: Kanade Hoshino）', 'Enter first and last name in English letters with a space between, 21 characters max (e.g. Kanade Hoshino)')
           : t('キャラクター名は必須です', 'Character name is required')
-      case 'world':   return t('ワールド名は必須です', 'World is required')
+      case 'world':
+        return error === 'invalid'
+          ? t('ワールド名を半角英字で入力してください（例: Chocobo）', 'Enter the world name in English letters (e.g. Chocobo)')
+          : t('ワールド名は必須です', 'World is required')
       case 'subject': return t('件名は必須です', 'Subject is required')
       case 'message': return t('メッセージは必須です', 'Message is required')
       case 'email':

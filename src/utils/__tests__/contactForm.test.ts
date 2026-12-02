@@ -29,6 +29,16 @@ describe('validateContactForm', () => {
     expect(validateContactForm({ ...valid, characterName: '  Kanade   Hoshino ' }).characterName).toBeUndefined()
   })
 
+  it('rejects a name longer than the game allows, as the worker does', () => {
+    expect(validateContactForm({ ...valid, characterName: 'Kanadekanade Hoshinoho' }).characterName).toBe('invalid')
+  })
+
+  it('wants the world name in English letters, as the worker does', () => {
+    expect(validateContactForm({ ...valid, world: 'チョコボ' }).world).toBe('invalid')
+    expect(validateContactForm({ ...valid, world: 'Mana Titan' }).world).toBe('invalid')
+    expect(validateContactForm({ ...valid, world: ' Chocobo ' }).world).toBeUndefined()
+  })
+
   it('requires an email only when a reply is wanted', () => {
     expect(validateContactForm({ ...valid, wantsReply: true }).email).toBe('requiredForReply')
     expect(validateContactForm({ ...valid, wantsReply: true, email: 'a@b.jp' }).email).toBeUndefined()

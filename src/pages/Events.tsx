@@ -4,7 +4,9 @@ import { Calendar, ExternalLink, Loader2 } from 'lucide-react'
 import { useSEO } from '../hooks/useSEO'
 import { SITE_URL } from '../data/config'
 import { eventsSeo } from '../seo/pages'
-import { events as staticEvents, isEventPast, isEventOngoing, sortNewestFirst, type Event } from '../data/events'
+import {
+  events as staticEvents, isEventPast, isEventOngoing, mergeEvents, sortNewestFirst, sortOldestFirst, type Event,
+} from '../data/events'
 import { useRemoteEvents } from '../hooks/useRemoteEvents'
 import { useLang } from '../context/LanguageContext'
 import { useInView } from '../hooks/useInView'
@@ -121,30 +123,13 @@ export default function Events() {
   )
   const isLoading = remoteState.status === 'loading'
 
-  // Static events win on slug or announcement-tweet collision — prevents duplicate
-  // display if the bot also created an event (with its own slug format) for the same
-  // announcement before the static file existed.
-  const staticSlugs = useMemo(() => new Set(staticEvents.map(e => e.slug)), [])
-  const staticTwitterLinks = useMemo(
-    () => new Set(staticEvents.flatMap(e => (e.twitterLink ? [e.twitterLink] : []))),
-    [],
-  )
-
-  const allEvents = useMemo(
-    () => [
-      ...staticEvents,
-      ...remoteEvents.filter(e =>
-        !staticSlugs.has(e.slug) && !(e.twitterLink && staticTwitterLinks.has(e.twitterLink)),
-      ),
-    ],
-    [remoteEvents, staticSlugs, staticTwitterLinks],
-  )
+  const allEvents = useMemo(() => sortOldestFirst(mergeEvents(staticEvents, remoteEvents)), [remoteEvents])
 
   const remoteSlugSet = useMemo(() => new Set(remoteEvents.map(e => e.slug)), [remoteEvents])
 
   const { ongoing, upcoming, past } = useMemo(() => ({
     ongoing:  allEvents.filter(e => isEventOngoing(e)),
-    upcoming: allEvents.filter(e => !isEventPast(e) && !isEventOngoing(e)),
+    upcoming: allEvents.filter(e => !isEventPast(e) && !isEventOngoing(e)), // already earliest first
     past:     sortNewestFirst(allEvents.filter(e => isEventPast(e))),
   }), [allEvents])
 

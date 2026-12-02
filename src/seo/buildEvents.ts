@@ -2,6 +2,7 @@
 // whatever the worker holds, so worker events get prerendered pages too.
 // Never imported by the browser bundle.
 import type { Event } from '../data/events/types'
+import { mergeEvents } from '../data/events'
 import { mapRemoteEvents } from '../data/mapRemoteEvent'
 import { prerenderProblem } from './routes'
 
@@ -15,23 +16,17 @@ export interface MergedEvents {
 
 /**
  * Static events first and always kept (a bad static slug still fails the build
- * in prerenderTargets). Remote events are added after them unless their slug is
- * already taken or they cannot be prerendered; those are skipped, not thrown,
+ * in prerenderTargets). Remote events are merged the same way the pages do
+ * (mergeEvents), and those that cannot be prerendered are skipped, not thrown,
  * so one odd bot event can never block a deploy.
  */
 export function mergeBuildEvents(staticEvents: readonly Event[], remoteEvents: readonly Event[]): MergedEvents {
-  const taken = new Set(staticEvents.map(e => e.slug))
   const events = [...staticEvents]
   const skipped: string[] = []
-  for (const e of remoteEvents) {
-    if (taken.has(e.slug)) continue
+  for (const e of mergeEvents(staticEvents, remoteEvents).slice(staticEvents.length)) {
     const problem = prerenderProblem(e)
-    if (problem) {
-      skipped.push(`${e.slug}: ${problem}`)
-      continue
-    }
-    taken.add(e.slug)
-    events.push(e)
+    if (problem) skipped.push(`${e.slug}: ${problem}`)
+    else events.push(e)
   }
   return { events, skipped }
 }

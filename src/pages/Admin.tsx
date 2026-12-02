@@ -8,7 +8,8 @@ import { adminSeo } from '../seo/pages'
 
 const ADMIN_SEO = adminSeo(SITE_URL)
 
-// Labels say what to type. Every field is optional; leaving one empty clears it.
+// Labels say what to type. Every field is optional; emptying one clears it.
+// Only changed fields are saved.
 // Links must be https:// URLs. Images may also be a site path such as
 // media/events/<folder>/poster.webp; the worker rejects anything else.
 const TEXT_FIELDS: [keyof EditForm, string][] = [
@@ -74,7 +75,15 @@ export default function Admin() {
   }, [])
 
   const saveEdit = useCallback(async () => {
-    if (!editingSlug || !form) return
+    const original = events.find(e => e.slug === editingSlug)
+    if (!editingSlug || !form || !original) return
+    const patch = buildPatchBody(form, emptyForm(original))
+    if (Object.keys(patch).length === 0) {
+      setSaveSuccess('No changes to save.')
+      setEditingSlug(null)
+      setForm(null)
+      return
+    }
     setSaving(true)
     setSaveError('')
     setSaveSuccess('')
@@ -85,7 +94,7 @@ export default function Admin() {
           'Content-Type': 'application/json',
           'X-API-Key': apiKey,
         },
-        body: JSON.stringify(buildPatchBody(form)),
+        body: JSON.stringify(patch),
       })
       if (!res.ok) {
         const body = await res.json().catch(() => ({})) as { error?: string }
@@ -103,7 +112,7 @@ export default function Admin() {
     } finally {
       setSaving(false)
     }
-  }, [editingSlug, form, apiKey])
+  }, [editingSlug, form, apiKey, events])
 
   const setField = useCallback((field: keyof EditForm, value: string) => {
     setForm(f => f ? { ...f, [field]: value } : f)

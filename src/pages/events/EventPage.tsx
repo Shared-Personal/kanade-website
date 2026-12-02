@@ -4,7 +4,7 @@ import {
   ExternalLink, ArrowLeft, Users,
   XIcon, MonitorPlay,
 } from 'lucide-react'
-import { getEventBySlug, isEventPast, isEventOngoing } from '../../data/events'
+import { events as staticEvents, getEventBySlug, isEventPast, isEventOngoing, mergeEvents } from '../../data/events'
 import { useSEO } from '../../hooks/useSEO'
 import { SITE_URL } from '../../data/config'
 import { eventSeo, notFoundSeo } from '../../seo/pages'
@@ -104,7 +104,8 @@ export default function EventDetail() {
   const remoteEvent = useMemo(() => {
     if (staticEvent) return undefined
     if (remoteState.status !== 'success') return undefined
-    return remoteState.events.find(e => e.slug === slug)
+    // Same merge as the Events list, so a bot copy of a built-in event has no page of its own.
+    return mergeEvents(staticEvents, remoteState.events).find(e => e.slug === slug)
   }, [staticEvent, remoteState, slug])
 
   const event = staticEvent ?? remoteEvent

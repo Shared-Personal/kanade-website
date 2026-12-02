@@ -1,6 +1,8 @@
 /**
- * Rules for the Contact page form. Kept free of React and translations so they
- * can be tested directly; the page maps each error code to a localized message.
+ * Rules for the Contact page form. They match worker/src/contact/validateContact.ts,
+ * so a form that passes here is never rejected by the worker without a field marked.
+ * Kept free of React and translations so they can be tested directly; the page
+ * maps each error code to a localized message.
  */
 
 export interface ContactForm {
@@ -31,6 +33,8 @@ export const CHARACTER_NAME_MAX = 21
 /** Two Latin-letter words; apostrophes and hyphens allowed (e.g. "Y'shtola Rhul"). */
 const CHARACTER_NAME_RE = /^[A-Za-z][A-Za-z'-]* [A-Za-z][A-Za-z'-]*$/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/** World names in English letters, as the worker requires (e.g. "Chocobo", not "チョコボ"). */
+const WORLD_RE = /^[A-Za-z]{1,20}$/
 
 /** Collapses runs of spaces so "  Kanade   Hoshino " reads as "Kanade Hoshino". */
 export function normalizeCharacterName(name: string): string {
@@ -43,9 +47,11 @@ export function validateContactForm(form: ContactForm): ContactErrors {
   const email = form.email.trim()
 
   if (!name) errors.characterName = 'required'
-  else if (!CHARACTER_NAME_RE.test(name)) errors.characterName = 'invalid'
+  else if (name.length > CHARACTER_NAME_MAX || !CHARACTER_NAME_RE.test(name)) errors.characterName = 'invalid'
 
-  if (!form.world.trim()) errors.world = 'required'
+  const world = form.world.trim()
+  if (!world) errors.world = 'required'
+  else if (!WORLD_RE.test(world)) errors.world = 'invalid'
 
   if (!email) {
     if (form.wantsReply) errors.email = 'requiredForReply'

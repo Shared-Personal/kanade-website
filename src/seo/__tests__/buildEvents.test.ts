@@ -28,6 +28,15 @@ describe('mergeBuildEvents', () => {
     expect(events[0].title).toBe('same')
   })
 
+  it('leaves out a bot copy of a static event announced in the same post on X', () => {
+    const post = 'https://x.com/kanade/status/1'
+    const { events } = mergeBuildEvents(
+      [{ ...ev('static-live'), twitterLink: post }],
+      [{ ...ev('bot-live'), twitterLink: post }, ev('other')],
+    )
+    expect(events.map(e => e.slug)).toEqual(['static-live', 'other'])
+  })
+
   it('skips remote events that cannot be prerendered instead of throwing', () => {
     const { events, skipped } = mergeBuildEvents([], [ev('奏-2026-11-14'), ev('tba', 'TBA'), ev('ok-one')])
     expect(events.map(e => e.slug)).toEqual(['ok-one'])

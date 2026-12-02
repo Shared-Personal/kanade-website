@@ -27,7 +27,7 @@ export async function verifyTurnstile(
   if (ip) body.append('remoteip', ip)
   body.append('idempotency_key', crypto.randomUUID())
 
-  const res = await fetch(SITEVERIFY_URL, { method: 'POST', body })
+  const res = await fetch(SITEVERIFY_URL, { method: 'POST', body, signal: AbortSignal.timeout(10_000) })
   if (!res.ok) throw new Error(`siteverify HTTP ${res.status}`)
   const data = await res.json() as { success?: unknown; hostname?: unknown }
   if (data.success !== true) return false

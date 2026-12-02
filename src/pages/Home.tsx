@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom'
 import { useSEO } from '../hooks/useSEO'
 import { revealDelayClass } from '../utils/animations'
 import { Calendar, Users, ImageIcon, ChevronDown } from 'lucide-react'
-import { getUpcomingEvents, isEventOngoing, events } from '../data/events'
+import { useMemo } from 'react'
+import { getUpcomingEvents, isEventOngoing, mergeEvents, events } from '../data/events'
+import { useRemoteEvents } from '../hooks/useRemoteEvents'
 import { members } from '../data/members'
 import { useLang } from '../context/LanguageContext'
 import { useInView } from '../hooks/useInView'
@@ -102,9 +104,12 @@ function VibesBanner() {
 
 function UpcomingEvents() {
   const { t, lang } = useLang()
-  const ongoing = events.filter(isEventOngoing)
-  const upcoming = getUpcomingEvents(HOME_UPCOMING_LIMIT)
-  const allShown = [...ongoing, ...upcoming]
+  const remoteState = useRemoteEvents()
+  // Built-in events show at once; the bot's join them when the API answers.
+  const allShown = useMemo(() => {
+    const all = mergeEvents(events, remoteState.status === 'success' ? remoteState.events : [])
+    return [...all.filter(isEventOngoing), ...getUpcomingEvents(all, HOME_UPCOMING_LIMIT)]
+  }, [remoteState])
   const { ref: titleRef, inView: titleInView } = useInView()
   const { ref: cardsRef, inView: cardsInView } = useInView(INVIEW_OPTS_01)
 
