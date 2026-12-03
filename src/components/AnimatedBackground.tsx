@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '../hooks/useMediaQuery'
+import { fetchPriority } from '../utils/fetchPriority'
 
 const SLIDES = [
   {
@@ -123,7 +124,7 @@ export default function AnimatedBackground() {
                 width={1920}
                 height={1080}
                 decoding="async"
-                fetchPriority={i === 0 ? 'high' : 'low'}
+                {...fetchPriority(i === 0 ? 'high' : 'low')}
                 loading={i === 0 ? 'eager' : 'lazy'}
                 className="absolute inset-0 w-full h-full object-cover"
                 style={{

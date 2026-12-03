@@ -13,6 +13,7 @@ import { BASE_URL as BASE } from '../data/config'
 import { parseEventDate } from '../utils/parseEventDate'
 import { SITE_URL } from '../data/config'
 import { homeSeo } from '../seo/pages'
+import { fetchPriority } from '../utils/fetchPriority'
 
 const INVIEW_OPTS_01 = { threshold: 0.1 }
 
@@ -50,7 +51,7 @@ function HeroSection() {
             width={448}
             height={100}
             decoding="async"
-            fetchPriority="high"
+            {...fetchPriority('high')}
             className="w-auto max-w-xs sm:max-w-sm md:max-w-md"
           />
         </h1>

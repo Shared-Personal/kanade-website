@@ -13,6 +13,7 @@ import { memberSeo, notFoundSeo } from '../../seo/pages'
 import { formatDateJa } from '../../seo/text'
 import { SITE_URL, BASE_URL } from '../../data/config'
 import { RoleBadge } from '../../components/RoleBadge'
+import { fetchPriority } from '../../utils/fetchPriority'
 
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -102,7 +103,7 @@ export default function MemberPage() {
                 width={576}
                 height={432}
                 decoding="async"
-                fetchPriority="high"
+                {...fetchPriority('high')}
                 className="w-full h-full object-cover"
                 style={{
                   objectPosition: imagePosition,

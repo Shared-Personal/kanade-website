@@ -6,6 +6,7 @@ import { useLang } from '../context/LanguageContext'
 import { useNavItems, type NavItem } from '../hooks/useNavItems'
 import { useAudioPlayer } from '../hooks/useAudioPlayer'
 import { tracks } from '../data/tracks'
+import { fetchPriority } from '../utils/fetchPriority'
 
 const SCROLL_THRESHOLD_PX = 40
 
@@ -80,7 +81,7 @@ export default function Navbar() {
             width={36}
             height={36}
             decoding="async"
-            fetchPriority="high"
+            {...fetchPriority('high')}
             className="w-9 h-9 rounded-full object-cover shrink-0"
             onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
           />
@@ -90,7 +91,7 @@ export default function Navbar() {
             width={180}
             height={40}
             decoding="async"
-            fetchPriority="high"
+            {...fetchPriority('high')}
             className="h-10 w-auto max-w-[60vw] object-contain"
           />
         </Link>

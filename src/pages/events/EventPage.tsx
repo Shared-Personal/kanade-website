@@ -19,6 +19,7 @@ import { EventDateBlock, EventMeta, EventTags } from '../../components/events'
 import { parseHashtags } from '../../utils/parseHashtags'
 import { useRemoteEvents } from '../../hooks/useRemoteEvents'
 import { safeExternalUrl } from '../../utils/safeExternalUrl'
+import { fetchPriority } from '../../utils/fetchPriority'
 
 /** Renders text with hashtags linked to their X hashtag search page. */
 function HashtagText({ text }: { text: string }) {
@@ -180,7 +181,7 @@ export default function EventDetail() {
               width={1600}
               height={900}
               decoding="async"
-              fetchPriority="high"
+              {...fetchPriority('high')}
               className="w-full h-full object-cover"
               style={{ objectPosition: event.bannerPosition ?? '50% 40%' }}
             />
