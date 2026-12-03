@@ -133,12 +133,16 @@ export default function Events() {
     past:     sortNewestFirst(allEvents.filter(e => isEventPast(e))),
   }), [allEvents])
 
+  // "All" is the three groups in a row, each in its own filter's order, so past events read
+  // newest first here too instead of the reverse of the Past filter.
+  const all = useMemo(() => [...ongoing, ...upcoming, ...past], [ongoing, upcoming, past])
+
   const filtered = useMemo(() => (
-    filter === 'all'      ? allEvents :
+    filter === 'all'      ? all :
     filter === 'upcoming' ? upcoming :
     filter === 'ongoing'  ? ongoing :
     past
-  ), [filter, allEvents, ongoing, upcoming, past])
+  ), [filter, all, ongoing, upcoming, past])
 
   const filterLabels = useMemo((): Record<Filter, string> => ({
     all:      t(`すべて (${allEvents.length})`,      `All (${allEvents.length})`),
