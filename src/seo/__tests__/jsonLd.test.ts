@@ -68,6 +68,10 @@ describe('site-level JSON-LD', () => {
   it('describes the WebSite in Japanese and English', () => {
     expect(websiteJsonLd(SITE)).toMatchObject({ '@type': 'WebSite', inLanguage: ['ja', 'en'] })
   })
+
+  it('gives the site the alternate name "FF14 KANADE" for Google', () => {
+    expect(websiteJsonLd(SITE)).toMatchObject({ name: 'KANADE', alternateName: 'FF14 KANADE' })
+  })
   it('numbers breadcrumb items from 1 with absolute URLs', () => {
     const ld = breadcrumbJsonLd([{ name: 'ホーム', path: '/' }, { name: 'イベント', path: '/events' }], SITE) as {
       itemListElement: { position: number; item: string }[]

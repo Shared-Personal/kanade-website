@@ -50,6 +50,8 @@ export function websiteJsonLd(siteUrl: string): object {
     '@type': 'WebSite',
     '@id': `${siteUrl}/#website`,
     name: SITE_NAME,
+    // Other names Google may show for the site, and match searches like "ff14 kanade" against.
+    alternateName: 'FF14 KANADE',
     url: `${siteUrl}/`,
     inLanguage: ['ja', 'en'],
     publisher: { '@id': `${siteUrl}/#organization` },

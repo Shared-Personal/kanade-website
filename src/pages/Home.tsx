@@ -47,7 +47,7 @@ function HeroSection() {
         <h1 className="mb-4 flex justify-center">
           <img
             src={`${import.meta.env.BASE_URL}logos/titlelogo.png`}
-            alt="KANADE"
+            alt="KANADE — FF14 パフォーミンググループ"
             width={448}
             height={100}
             decoding="async"
