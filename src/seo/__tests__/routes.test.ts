@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import type { Event } from '../../data/events/types'
 import { events } from '../../data/events'
+import { members, memberSlug } from '../../data/members'
 import { homeSeo } from '../pages'
 import { prerenderTargets, prerenderProblem, routeFile, renderSitemap, renderRobots } from '../routes'
 
@@ -20,11 +21,13 @@ describe('routeFile', () => {
 })
 
 describe('prerenderTargets', () => {
-  it('covers static pages, admin, every event and 404', () => {
+  it('covers static pages, admin, every event, every member and 404', () => {
     const files = prerenderTargets(SITE, [ev('a-b')]).map(t => t.file)
     expect(files).toEqual([
       'index.html', 'events.html', 'members.html', 'gallery.html', 'contact.html', 'admin.html',
-      'events/a-b.html', '404.html',
+      'events/a-b.html',
+      ...members.map(m => `members/${memberSlug(m)}.html`),
+      '404.html',
     ])
   })
 

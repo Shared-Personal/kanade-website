@@ -1,7 +1,7 @@
 import type { Event } from '../data/events/types'
-import { members, type Member } from '../data/members'
+import { members, memberPath, ROLE_LABELS, type Member } from '../data/members'
 import { DEFAULT_IMAGE_ALT, DEFAULT_OG_IMAGE_PATH, SITE_DESCRIPTION_JA } from './constants'
-import { breadcrumbJsonLd, eventJsonLd, organizationJsonLd, websiteJsonLd } from './jsonLd'
+import { breadcrumbJsonLd, eventJsonLd, organizationJsonLd, personJsonLd, websiteJsonLd } from './jsonLd'
 import { absoluteUrl, formatDateJa, truncate } from './text'
 import type { PageSeo } from './types'
 
@@ -86,6 +86,7 @@ export function eventSeo(event: Event, siteUrl: string): PageSeo {
   const performers = (event.memberIds ?? [])
     .map(id => memberById.get(id))
     .filter((m): m is Member => m !== undefined)
+    .map(m => ({ name: m.name, path: memberPath(m) }))
   return page(
     siteUrl,
     path,
@@ -102,6 +103,46 @@ export function eventSeo(event: Event, siteUrl: string): PageSeo {
             { name: 'ホーム', path: '/' },
             { name: 'イベント', path: '/events' },
             { name: event.title, path },
+          ],
+          siteUrl,
+        ),
+      ],
+    },
+  )
+}
+
+export function memberSeo(member: Member, siteUrl: string): PageSeo {
+  const path = memberPath(member)
+  const rolesJa = member.roles.map(r => ROLE_LABELS[r].ja).join('・')
+  // Image paths contain spaces ("media/members/Shia Crawford/…").
+  const image = member.image ? absoluteUrl(siteUrl, encodeURI(member.image)) : undefined
+  return page(
+    siteUrl,
+    path,
+    `${member.nameJa}（${member.name}） | KANADE`,
+    truncate(`FF14 演奏グループ KANADE の${rolesJa}。${member.bioJa} ${member.bio}`),
+    {
+      type: 'profile',
+      ...(image && { image }),
+      imageAlt: member.name,
+      jsonLd: [
+        personJsonLd(
+          {
+            name: member.name,
+            alternateName: member.nameJa,
+            path,
+            description: member.bioJa,
+            jobTitle: member.roles.map(r => ROLE_LABELS[r].en),
+            image,
+            sameAs: member.twitterHandle ? [`https://x.com/${member.twitterHandle}`] : [],
+          },
+          siteUrl,
+        ),
+        breadcrumbJsonLd(
+          [
+            { name: 'ホーム', path: '/' },
+            { name: 'メンバー', path: '/members' },
+            { name: member.nameJa, path },
           ],
           siteUrl,
         ),

@@ -69,7 +69,13 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[], siteUr
   }
 }
 
-export function eventJsonLd(event: Event, siteUrl: string, performers: { name: string }[]): object {
+/** A performer in structured data; `path` links to their profile page. */
+export interface PerformerRef {
+  name: string
+  path?: string
+}
+
+export function eventJsonLd(event: Event, siteUrl: string, performers: PerformerRef[]): object {
   const url = absoluteUrl(siteUrl, `/events/${event.slug}`)
   const endDate = eventEndDate(event)
   const start = parseJstHoursMinutes(event.time)
@@ -87,7 +93,11 @@ export function eventJsonLd(event: Event, siteUrl: string, performers: { name: s
     image: [absoluteUrl(siteUrl, event.bannerImage ?? DEFAULT_OG_IMAGE_PATH)],
     organizer: { '@type': 'PerformingGroup', name: SITE_NAME, url: `${siteUrl}/` },
     ...(performers.length > 0 && {
-      performer: performers.map(p => ({ '@type': 'Person', name: p.name })),
+      performer: performers.map(p => ({
+        '@type': 'Person',
+        name: p.name,
+        ...(p.path && { url: absoluteUrl(siteUrl, p.path) }),
+      })),
     }),
     offers: {
       '@type': 'Offer',
@@ -96,5 +106,31 @@ export function eventJsonLd(event: Event, siteUrl: string, performers: { name: s
       availability: 'https://schema.org/InStock',
       url,
     },
+  }
+}
+
+export interface PersonInput {
+  name: string
+  alternateName: string
+  path: string
+  description: string
+  jobTitle: string[]
+  image?: string
+  sameAs: string[]
+}
+
+/** A member's profile: a Person who is a member of KANADE. */
+export function personJsonLd(person: PersonInput, siteUrl: string): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: person.name,
+    alternateName: person.alternateName,
+    url: absoluteUrl(siteUrl, person.path),
+    description: person.description,
+    jobTitle: person.jobTitle,
+    ...(person.image && { image: person.image }),
+    ...(person.sameAs.length > 0 && { sameAs: person.sameAs }),
+    memberOf: { '@id': `${siteUrl}/#organization` },
   }
 }

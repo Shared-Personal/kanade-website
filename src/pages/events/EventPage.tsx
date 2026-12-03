@@ -10,7 +10,7 @@ import { SITE_URL } from '../../data/config'
 import { eventSeo, notFoundSeo } from '../../seo/pages'
 import { resolveAssetUrl } from '../../utils/resolveAssetUrl'
 import { parseEventDate } from '../../utils/parseEventDate'
-import { members, type Member } from '../../data/members'
+import { members, memberPath, type Member } from '../../data/members'
 import { RoleBadge } from '../../components/RoleBadge'
 import { useLang } from '../../context/LanguageContext'
 import { useInView } from '../../hooks/useInView'
@@ -314,7 +314,7 @@ export default function EventDetail() {
                 {eventMembers.map(member => (
                   <Link
                     key={member.id}
-                    to={`/members#member-${member.id}`}
+                    to={memberPath(member)}
                     className={`glass rounded-xl p-3 bg-gradient-to-br ${member.color} hover:opacity-80 transition-opacity`}
                   >
                     <p className="font-serif text-sm font-light text-kanade-cream">{member.name}</p>

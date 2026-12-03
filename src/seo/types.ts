@@ -9,7 +9,7 @@ export interface PageSeo {
   /** Absolute share image URL */
   image: string
   imageAlt: string
-  type: 'website' | 'article'
+  type: 'website' | 'article' | 'profile'
   noindex?: boolean
   jsonLd: object[]
 }

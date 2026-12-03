@@ -1,5 +1,6 @@
 import type { Event } from '../data/events/types'
-import { adminSeo, contactSeo, eventSeo, eventsSeo, gallerySeo, homeSeo, membersSeo, notFoundSeo } from './pages'
+import { members } from '../data/members'
+import { adminSeo, contactSeo, eventSeo, eventsSeo, gallerySeo, homeSeo, memberSeo, membersSeo, notFoundSeo } from './pages'
 import { escapeHtml } from './renderHead'
 import type { PageSeo } from './types'
 
@@ -29,7 +30,11 @@ export function prerenderTargets(siteUrl: string, events: readonly Event[]): Pre
     if (problem) throw new Error(`[seo] ${problem}`)
   }
   const pages = [homeSeo, eventsSeo, membersSeo, gallerySeo, contactSeo, adminSeo].map(build => build(siteUrl))
-  const targets: PrerenderTarget[] = [...pages, ...events.map(e => eventSeo(e, siteUrl))]
+  const targets: PrerenderTarget[] = [
+    ...pages,
+    ...events.map(e => eventSeo(e, siteUrl)),
+    ...members.map(m => memberSeo(m, siteUrl)),
+  ]
     .map(seo => ({ file: routeFile(seo.path), seo }))
   targets.push({ file: '404.html', seo: notFoundSeo(siteUrl) })
 
@@ -49,12 +54,14 @@ const SITEMAP_HINTS: Record<string, { priority: string; changefreq: string }> = 
   '/contact': { priority: '0.5', changefreq: 'yearly' },
 }
 const EVENT_HINT = { priority: '0.8', changefreq: 'monthly' }
+const MEMBER_HINT = { priority: '0.6', changefreq: 'monthly' }
 
 export function renderSitemap(targets: readonly PrerenderTarget[]): string {
   const urls = targets
     .filter(t => !t.seo.noindex)
     .map(({ seo }) => {
-      const hint = SITEMAP_HINTS[seo.path] ?? (seo.path.startsWith('/events/') ? EVENT_HINT : undefined)
+      const hint = SITEMAP_HINTS[seo.path]
+        ?? (seo.path.startsWith('/events/') ? EVENT_HINT : seo.path.startsWith('/members/') ? MEMBER_HINT : undefined)
       if (!hint) throw new Error(`[seo] no sitemap hint for ${seo.path}`)
       const { priority, changefreq } = hint
       return `  <url>\n    <loc>${escapeHtml(seo.url)}</loc>\n    <priority>${priority}</priority>\n    <changefreq>${changefreq}</changefreq>\n  </url>`

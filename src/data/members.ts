@@ -11,7 +11,6 @@ export interface Member {
   bio: string
   bioJa: string
   color: string
-  link?: string
   eventIds?: number[]
   image?: string
   imagePosition?: string
@@ -32,7 +31,6 @@ export const members: Member[] = [
     bio: 'The heart and soul of KANADE. As founding Representative, Shia guides the group with vision, passion, and an unwavering dedication to every performance.',
     bioJa: 'KANADEの創設者であり団長。確かなビジョンと情熱で仲間を束ね、すべての舞台に全力を注ぐ。',
     color: 'from-kanade-rose/30 to-kanade-gold/20',
-    link: '/',
     image: 'media/members/Shia Crawford/Shia Crawford red flowers.webp',
     imagePosition: '59% 16%',
     imageZoom: 3,
@@ -350,3 +348,33 @@ export const roleColors = {
   PR:                'text-kanade-lilac border-kanade-lilac/40 bg-kanade-lilac/10',
   Tech:              'text-kanade-cream border-kanade-cream/40 bg-kanade-cream/10',
 } satisfies Record<MemberRole, string>
+
+/** Japanese and English label for each role. */
+export const ROLE_LABELS = {
+  Performer:         { ja: '楽器演奏',     en: 'Performer' },
+  Housing:           { ja: 'ハウジング',   en: 'Housing' },
+  Manager:           { ja: 'マネージャー', en: 'Manager' },
+  MC:                { ja: 'MC',           en: 'MC' },
+  Streamer:          { ja: 'ストリーマー', en: 'Streamer' },
+  Representative:    { ja: '団長',         en: 'Representative' },
+  SubRepresentative: { ja: '副団長',       en: 'Sub-Rep' },
+  Staff:             { ja: 'スタッフ',     en: 'Staff' },
+  PR:                { ja: 'PR',           en: 'PR' },
+  Tech:              { ja: '技術',         en: 'Tech' },
+} satisfies Record<MemberRole, { ja: string; en: string }>
+
+/**
+ * The member's profile URL slug, from their name: "Fu-Jin" → "fu-jin".
+ * Renaming a member changes their profile URL.
+ */
+export function memberSlug(member: Pick<Member, 'name'>): string {
+  return member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+}
+
+export function memberPath(member: Pick<Member, 'name'>): string {
+  return `/members/${memberSlug(member)}`
+}
+
+export function getMemberBySlug(slug: string): Member | undefined {
+  return members.find(m => memberSlug(m) === slug)
+}

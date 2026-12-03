@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect } from 'vitest'
 import { render } from '../../entry-server'
 import { events } from '../../data/events'
+import { members } from '../../data/members'
 import type { Event } from '../../data/events/types'
 import { INITIAL_DATA_ID, setInitialData } from '../../data/initialData'
 
@@ -34,6 +35,16 @@ describe('render (build-time prerender)', () => {
     const before = await render(`/events/${workerEvent.slug}`, data([workerEvent], Date.UTC(2026, 11, 1)))
     const after = await render(`/events/${workerEvent.slug}`, data([workerEvent], Date.UTC(2027, 0, 1)))
     expect(before.html).not.toEqual(after.html)
+  })
+
+  it('writes a member profile with their bio and performances into the HTML', async () => {
+    const ram = members.find(m => m.name === 'Ram Minakaze')!
+    const { html } = await render('/members/ram-minakaze', data())
+    expect(html).toContain(ram.name)
+    expect(html).toContain(ram.bioJa)
+    // Ram (id 13) performs in the static event "umi-no-soko-ne-iro".
+    expect(html).toContain('href="/events/umi-no-soko-ne-iro"')
+    expect(html).not.toContain('メンバーが見つかりません')
   })
 
   it('cannot close its <script> tag from event text', async () => {

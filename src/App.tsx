@@ -7,6 +7,7 @@ const Home        = lazy(() => import('./pages/Home'))
 const Events      = lazy(() => import('./pages/Events'))
 const EventDetail = lazy(() => import('./pages/events/EventPage'))
 const Members     = lazy(() => import('./pages/Members'))
+const MemberPage  = lazy(() => import('./pages/members/MemberPage'))
 const Gallery     = lazy(() => import('./pages/Gallery'))
 const Contact     = lazy(() => import('./pages/Contact'))
 const Admin       = lazy(() => import('./pages/Admin'))
@@ -26,6 +27,7 @@ export function AppRoutes() {
           <Route path="events"              element={<Events />}      />
           <Route path="events/:slug"        element={<EventDetail />} />
           <Route path="members"             element={<Members />}     />
+          <Route path="members/:slug"       element={<MemberPage />}  />
           <Route path="gallery"             element={<Gallery />}     />
           <Route path="contact"             element={<Contact />}     />
           <Route path="admin"               element={<Admin />}       />

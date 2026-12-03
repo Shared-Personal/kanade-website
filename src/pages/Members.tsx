@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import { useSEO } from '../hooks/useSEO'
 import { membersSeo } from '../seo/pages'
 import { BASE_URL as BASE, SITE_URL } from '../data/config'
@@ -11,7 +12,8 @@ function XLogo({ size = 11 }: { size?: number }) {
     </svg>
   )
 }
-import { members, type MemberRole } from '../data/members'
+import { members, memberPath, type MemberRole } from '../data/members'
+import { useRoleLabels } from '../hooks/useRoleLabels'
 import { useLang } from '../context/LanguageContext'
 import { useInView } from '../hooks/useInView'
 import { revealDelayClass } from '../utils/animations'
@@ -81,17 +83,16 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
   const { ref, inView } = useInView(MEMBER_CARD_INVIEW_OPTS)
   const delayClass = revealDelayClass(index)
 
-  const nameNode = member.link
-    ? (
-      <Link
-        to={member.link}
-        className="font-serif text-lg text-kanade-cream font-light mb-1 hover:text-kanade-lavender transition-colors duration-200 underline underline-offset-4 decoration-kanade-lavender/40"
-        onClick={e => e.stopPropagation()}
-      >
-        {member.name}
-      </Link>
-    )
-    : <h2 className="font-serif text-lg text-kanade-cream font-light mb-1">{member.name}</h2>
+  const profileLink = (
+    <Link
+      to={memberPath(member)}
+      className="hover:text-kanade-lavender transition-colors duration-200 underline underline-offset-4 decoration-kanade-lavender/40"
+      onClick={e => e.stopPropagation()}
+      onKeyDown={e => e.stopPropagation()}
+    >
+      {member.name}
+    </Link>
+  )
 
   return (
     <div
@@ -155,7 +156,7 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
             </div>
           )}
 
-          {nameNode}
+          <h2 className="font-serif text-lg text-kanade-cream font-light mb-1">{profileLink}</h2>
 
           {/* Role badges */}
           <div className="flex flex-wrap justify-center gap-1 mt-1">
@@ -198,11 +199,23 @@ function MemberCard({ member, roleLabels, index }: { member: typeof members[0]; 
               <RoleBadge key={role} role={role} label={roleLabels[role]} />
             ))}
           </div>
-          <h2 className="font-serif text-lg text-kanade-cream font-light mb-3">{member.name}</h2>
+          <h2 className="font-serif text-lg text-kanade-cream font-light mb-3">{profileLink}</h2>
           <p className="text-kanade-sand/75 text-sm leading-relaxed flex-1">{t(member.bioJa, member.bio)}</p>
-          <p className="text-kanade-sand/30 text-xs mt-4">
-            {t('クリックして戻る', 'Click to flip back')}
-          </p>
+          <div className="flex items-center justify-between gap-3 mt-4">
+            <Link
+              to={memberPath(member)}
+              onClick={e => e.stopPropagation()}
+              onKeyDown={e => e.stopPropagation()}
+              className="glass inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs text-kanade-cream/90
+                         hover:text-kanade-lavender hover:border-kanade-lavender/40 transition-colors duration-200"
+            >
+              {t('プロフィールを見る', 'View profile')}
+              <ArrowRight size={12} aria-hidden="true" />
+            </Link>
+            <span className="text-kanade-sand/30 text-xs">
+              {t('クリックして戻る', 'Click to flip back')}
+            </span>
+          </div>
           </div>
         </div>
       </div>
@@ -231,18 +244,7 @@ export default function Members() {
     { label: t('ストリーマー',   'Streamers'),   value: 'Streamer' },
   ]
 
-  const roleLabels = useMemo<Record<MemberRole, string>>(() => ({
-    Performer:         t('楽器演奏',     'Performer'),
-    Housing:           t('ハウジング',   'Housing'),
-    Manager:           t('マネージャー', 'Manager'),
-    MC:                'MC',
-    Streamer:          t('ストリーマー', 'Streamer'),
-    Representative:    t('団長',         'Representative'),
-    SubRepresentative: t('副団長',       'Sub-Rep'),
-    Staff:             t('スタッフ',     'Staff'),
-    PR:                'PR',
-    Tech:              t('技術',         'Tech'),
-  }), [t])
+  const roleLabels = useRoleLabels()
 
   const roleCounts = useMemo(() =>
     ALL_ROLES.reduce<Record<MemberRole, number>>(
