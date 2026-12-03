@@ -12,16 +12,24 @@ const LanguageContext = createContext<LanguageContextValue | null>(null)
 
 const STORAGE_KEY = 'kanade-lang'
 
-function getInitialLang(): Lang {
+function getStoredLang(): Lang | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored === 'ja' || stored === 'en') return stored
   } catch { /* localStorage unavailable (private browsing) */ }
-  return 'ja'
+  return null
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>(getInitialLang)
+  // Pages are prerendered in Japanese, so the first render is Japanese too, then
+  // the stored choice is applied. Not useSyncExternalStore: see useMediaQuery.
+  const [lang, setLang] = useState<Lang>('ja')
+
+  useEffect(() => {
+    const stored = getStoredLang()
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (stored) setLang(stored)
+  }, [])
 
   const toggle = useCallback(() => setLang(l => {
     const next = l === 'ja' ? 'en' : 'ja'

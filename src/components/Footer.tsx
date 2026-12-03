@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useLang } from '../context/LanguageContext'
 import { useNavItems } from '../hooks/useNavItems'
 import { TWITTER_URL } from '../data/config'
+import { now } from '../data/initialData'
 
 export default function Footer() {
   const { t } = useLang()
@@ -49,7 +50,7 @@ export default function Footer() {
       </div>
 
       <p className="text-center text-kanade-sand/25 text-xs mt-8 tracking-widest">
-        © 2020–{new Date().getFullYear()} KANADE Performing Group.{' '}
+        © 2020–{new Date(now()).getFullYear()} KANADE Performing Group.{' '}
         {t('全著作権所有。', 'All rights reserved.')}
       </p>
       {/* Required by the FINAL FANTASY XIV Materials Usage Policy: one notice per page,

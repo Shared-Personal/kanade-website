@@ -3,6 +3,7 @@ export type { Event, EventScreenshot } from './types'
 import type { Event } from './types'
 import { parseJstHoursMinutes } from '../../utils/parseJstTime'
 import { eventEndDate } from '../../seo/jsonLd'
+import { now as clockNow } from '../initialData'
 import { kanadeLive2026 } from './2026-04-18-kanade-live'
 import { housingTour77 } from './2026-04-19-housing-tour-77'
 import { kanadeRabbitPop2026 } from './2026-05-30-kanade-rabbit-pop'
@@ -61,7 +62,7 @@ function eventEndUtcMs(event: { date: string; time: string; endTime?: string }):
 
 /** Returns true if the event is currently in progress (between start and end time). */
 export function isEventOngoing(event: { date: string; time: string; endTime?: string }): boolean {
-  const now = Date.now()
+  const now = clockNow()
   const start = eventStartUtcMs(event)
   const end = eventEndUtcMs(event)
   if (end === null) return false
@@ -70,7 +71,7 @@ export function isEventOngoing(event: { date: string; time: string; endTime?: st
 
 /** Returns true if the event's date+time (JST) is fully in the past (after end time if set, else after start time). */
 export function isEventPast(event: { date: string; time: string; endTime?: string }): boolean {
-  const now = Date.now()
+  const now = clockNow()
   const end = eventEndUtcMs(event)
   if (end !== null) return now >= end
   return eventStartUtcMs(event) <= now

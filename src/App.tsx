@@ -16,24 +16,31 @@ function PageFallback() {
   return <div className="min-h-screen bg-kanade-charcoal" />
 }
 
+/** Every page, without a router: the browser wraps it in BrowserRouter, the build in StaticRouter. */
+export function AppRoutes() {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index                      element={<Home />}        />
+          <Route path="events"              element={<Events />}      />
+          <Route path="events/:slug"        element={<EventDetail />} />
+          <Route path="members"             element={<Members />}     />
+          <Route path="gallery"             element={<Gallery />}     />
+          <Route path="contact"             element={<Contact />}     />
+          <Route path="admin"               element={<Admin />}       />
+          <Route path="*"                   element={<NotFound />}    />
+        </Route>
+      </Routes>
+    </Suspense>
+  )
+}
+
 export default function App() {
   return (
     <LanguageProvider>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <Suspense fallback={<PageFallback />}>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index                      element={<Home />}        />
-            <Route path="events"              element={<Events />}      />
-            <Route path="events/:slug"        element={<EventDetail />} />
-            <Route path="members"             element={<Members />}     />
-            <Route path="gallery"             element={<Gallery />}     />
-            <Route path="contact"             element={<Contact />}     />
-            <Route path="admin"               element={<Admin />}       />
-            <Route path="*"                   element={<NotFound />}    />
-          </Route>
-        </Routes>
-      </Suspense>
+      <AppRoutes />
     </BrowserRouter>
     </LanguageProvider>
   )

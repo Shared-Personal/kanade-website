@@ -1,4 +1,5 @@
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo } from 'react'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
 const PARTICLE_COUNT     = 28
 const SEED_MULTIPLIER    = 17
@@ -46,16 +47,7 @@ function seededRandom(seed: number) {
 }
 
 export default function ParticleBackground() {
-  const [reducedMotion, setReducedMotion] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
   const notes: NoteConfig[] = useMemo(() => {
     return Array.from({ length: PARTICLE_COUNT }, (_, i) => {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
 const SLIDES = [
   {
@@ -33,17 +34,10 @@ export default function AnimatedBackground() {
   const [current,  setCurrent]  = useState(0)
   const [fading,   setFading]   = useState(false)
   const [next,     setNext]     = useState<number | null>(null)
-  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768)
+  const isMobile = useMediaQuery('(max-width: 767px)')
   const parallaxRef    = useRef<HTMLDivElement>(null)
   const cycleTimerRef  = useRef<ReturnType<typeof setTimeout> | null>(null)
   const fadeTimerRef   = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)')
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
 
   // Crossfade cycle. `live` guard prevents state updates if the component unmounts while
   // a timer is in flight — clearTimeout alone isn't enough because the callback may have
