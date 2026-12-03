@@ -126,10 +126,13 @@ export const members: Member[] = [
     nameJa: 'メアリー・ローズ',
     roles: ['Housing', 'Performer'],
     job: 'Pictomancer',
+    twitterHandle: 'LtoMary',
     world: 'Tonberry',
     bio: 'Mary paints the world of KANADE — both on stage with vivid magical performances and behind the scenes, crafting breathtaking venue designs.',
     bioJa: 'ステージでも舞台裏でも才能を発揮。鮮やかな魔法演技と会場デザインでKANADEを彩る。',
     color: 'from-kanade-rose/20 to-kanade-sand/20',
+    image: 'media/members/Mary Roze/Mary Roze.webp',
+    imagePosition: '50% 28%',
   },
   // Featured performers
   {
