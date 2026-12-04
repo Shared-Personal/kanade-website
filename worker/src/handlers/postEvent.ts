@@ -86,13 +86,15 @@ export async function handlePostEvent(request: Request, env: Env): Promise<Respo
       const result = await env.DB.prepare(`
         INSERT INTO events
           (slug, source, title, date, time, end_time, venue, world, description,
-           twitter_link, poster_image, discord_event_ref)
-        VALUES (?, 'bot', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           full_description, twitter_link, poster_image, banner_image, discord_event_ref)
+        VALUES (?, 'bot', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).bind(
         slug, body.title, date, time, endTime, venue, world,
         body.description ?? '',
+        body.full_description || null,
         body.tweet_url ?? null,
         body.poster_image ?? null,
+        body.banner_image || null,
         ref,
       ).run()
 

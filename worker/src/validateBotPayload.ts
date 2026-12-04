@@ -14,7 +14,7 @@ export function checkBotFields(body: Record<string, unknown>): string | null {
     checkString('location', body.location, LIMITS.location),
     checkString('description', body.description, LIMITS.description),
     checkString('poster_image', body.poster_image, LIMITS.url),
-    checkPosterImage(body.poster_image),
+    checkImageUrl('poster_image', body.poster_image),
   )
 }
 
@@ -23,10 +23,10 @@ export function checkTitleNotBlank(title: unknown): string | null {
   return typeof title === 'string' && !title.trim() ? 'title must be a non-empty string' : null
 }
 
-/** Empty is allowed (clears the poster); anything else must be a safe image URL. */
-function checkPosterImage(value: unknown): string | null {
+/** Empty is allowed (clears the image); anything else must be a safe image URL. */
+function checkImageUrl(field: string, value: unknown): string | null {
   if (typeof value !== 'string' || value === '' || isSafeImage(value)) return null
-  return 'poster_image must be an https:// URL or a relative path'
+  return `${field} must be an https:// URL or a relative path`
 }
 
 /** Returns an error message for an invalid bot create payload, or null if valid. */
@@ -38,6 +38,9 @@ export function validateBotCreate(body: unknown): string | null {
   const fieldError = checkTitleNotBlank(body.title)
     ?? checkBotFields(body)
     ?? checkString('tweet_url', body.tweet_url, LIMITS.url)
+    ?? checkString('banner_image', body.banner_image, LIMITS.url)
+    ?? checkImageUrl('banner_image', body.banner_image)
+    ?? checkString('full_description', body.full_description, LIMITS.fullDescription)
   if (fieldError) return fieldError
 
   if (body.tweet_url && !isSafeLink(body.tweet_url as string)) {

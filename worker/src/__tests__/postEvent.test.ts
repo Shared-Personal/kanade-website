@@ -56,6 +56,25 @@ describe('handlePostEvent', () => {
     expect(insert.args).toContain('Mana — Titan')
   })
 
+  it('inserts the banner and full description from a two-flyer post', async () => {
+    const FULL = '告知\n\n登山演奏会'
+    const db = fakeDb([null, row])
+    const { env } = fakeEnv(db)
+    const res = await handlePostEvent(post(event({
+      poster_image: 'https://api.example.com/media/events/poster.jpg',
+      banner_image: 'https://api.example.com/media/events/banner.jpg',
+      full_description: FULL,
+    })), env)
+
+    expect(res.status).toBe(201)
+    const insert = db.calls.find(c => c.sql.includes('INSERT INTO events'))!
+    expect(insert.sql).toContain('banner_image')
+    expect(insert.sql).toContain('full_description')
+    expect(insert.args).toContain('https://api.example.com/media/events/poster.jpg')
+    expect(insert.args).toContain('https://api.example.com/media/events/banner.jpg')
+    expect(insert.args).toContain(FULL)
+  })
+
   it('returns 409 with the existing slug when this Discord event is already on the site', async () => {
     const db = fakeDb([{ slug: `${BASE}-2` }])
     const { env } = fakeEnv(db)

@@ -29,6 +29,7 @@ describe('validateBotCreate', () => {
   it('rejects unsafe links and images', () => {
     expect(validateBotCreate({ ...base, tweet_url: 'javascript:alert(1)' })).toMatch(/tweet_url/)
     expect(validateBotCreate({ ...base, poster_image: 'javascript:alert(1)' })).toMatch(/poster_image/)
+    expect(validateBotCreate({ ...base, banner_image: 'javascript:alert(1)' })).toMatch(/banner_image/)
   })
 
   it('rejects numeric or malformed discord_event_ref', () => {

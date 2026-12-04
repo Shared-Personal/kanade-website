@@ -95,6 +95,8 @@ export interface BotEventPayload {
   tweet_url?: string
   description?: string
   poster_image?: string       // URL returned by POST /api/media
+  banner_image?: string       // create only: a later bot PATCH never touches it
+  full_description?: string   // create only: the announcement post's full text
   discord_event_ref?: string  // Discord scheduled event ID as a string of digits
   discord_event_id?: number   // legacy, ignored
 }
